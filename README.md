@@ -1,6 +1,6 @@
 # AutoShop MCP Pro · 汇川 PLC 编程助手
 
-**1.2.0-rc.1 · Windows 同事试用版 · 非汇川官方项目**
+**1.2.0-rc.1 · Windows 试用版 · 非汇川官方项目**
 
 基于 [jkdodin2003/inovance-autoshop-mcp](https://github.com/jkdodin2003/inovance-autoshop-mcp) 的独立增强版。提供 23 个本地 MCP 工具，用于离线工程读写、编译、静态审查与 HMI 变量导出。无需下载知识库即可试用。
 
