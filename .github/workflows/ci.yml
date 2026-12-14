@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & Test (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore InovanceAutoshopMcp.sln
+
+      - name: Build (Release)
+        run: dotnet build InovanceAutoshopMcp.sln -c Release --no-restore
+
+      - name: Test
+        # 排除需要本机已安装 AutoShop 的实机端到端测试（LiveAutoShop / EndToEnd），CI 环境没有汇川 AutoShop
+        run: dotnet test tests\InovanceAutoshop.Tests\InovanceAutoshop.Tests.csproj -c Release --no-build --filter "FullyQualifiedName!~LiveAutoShop"
+
+      - name: CLI smoke test (list-tools)
+        run: |
+          $exe = "src\InovanceAutoshop.McpServer\bin\Release\net8.0\inovance-autoshop-mcp.exe"
+          $tools = & $exe cli list-tools | ConvertFrom-Json
+          Write-Host "registered tools: $($tools.Count)"
+          if ($tools.Count -lt 20) { throw "tool catalog looks incomplete: $($tools.Count)" }
