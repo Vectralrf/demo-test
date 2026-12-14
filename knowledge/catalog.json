@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "status": "search-only",
+  "items": [
+    {
+      "id": "19011157-SC",
+      "title": "H5U&Easy系列可编程逻辑控制器编程手册",
+      "category": "01_PLC手册",
+      "models": [
+        "Easy系列",
+        "H5U系列"
+      ],
+      "version": "A21",
+      "fileName": "19011157-SC_A21.pdf",
+      "size": "61.6 MB",
+      "format": "PDF",
+      "searchKey": "19011157-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19011157-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00006444_PDF_CN",
+      "title": "Easy系列可编程逻辑控制器用户手册-中文",
+      "category": "01_PLC手册",
+      "models": [
+        "Easy系列"
+      ],
+      "version": "A12",
+      "fileName": "PS00006444_PDF_CN_A12.pdf",
+      "size": "139.4 MB",
+      "format": "PDF",
+      "searchKey": "PS00006444_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00006444_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19010272-SC",
+      "title": "H3U系列可编程逻辑控制器简易手册",
+      "category": "01_PLC手册",
+      "models": [
+        "H3U系列"
+      ],
+      "version": "B17",
+      "fileName": "19010272-SC_B17.pdf",
+      "size": "3.3 MB",
+      "format": "PDF",
+      "searchKey": "19010272-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19010272-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19010394-SC",
+      "title": "H3U H3S系列可编程逻辑控制器指令及编程手册",
+      "category": "01_PLC手册",
+      "models": [
+        "H3U系列"
+      ],
+      "version": "A20",
+      "fileName": "19010394-SC_A20.pdf",
+      "size": "15.5 MB",
+      "format": "PDF",
+      "searchKey": "19010394-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19010394-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19010709-SC",
+      "title": "H3U H3S 系列可编程控制器通信与轴控应用手册",
+      "category": "01_PLC手册",
+      "models": [
+        "H3U系列"
+      ],
+      "version": "A14",
+      "fileName": "19010709-SC_A14.pdf",
+      "size": "7.2 MB",
+      "format": "PDF",
+      "searchKey": "19010709-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19010709-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19011155-SC",
+      "title": "H5U系列可编程逻辑控制器用户手册",
+      "category": "01_PLC手册",
+      "models": [
+        "H5U系列"
+      ],
+      "version": "A16",
+      "fileName": "19011155-SC_A16.pdf",
+      "size": "2.5 MB",
+      "format": "PDF",
+      "searchKey": "19011155-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19011155-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19011156-SC_A22",
+      "title": "H5U&Easy系列可编程逻辑控制器指令手册-中文",
+      "category": "01_PLC手册",
+      "models": [
+        "H5U系列"
+      ],
+      "version": "A22",
+      "fileName": "19011156-SC_A22.pdf",
+      "size": "38.9 MB",
+      "format": "PDF",
+      "searchKey": "19011156-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19011156-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440326+02-RCE",
+      "title": "Easy_V1.00.eds",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.00",
+      "fileName": "Easy_V1.00.eds",
+      "size": "0.1 MB",
+      "format": "EDS",
+      "searchKey": "01440326+02-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440326%2B02-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440326+01-RCE",
+      "title": "Easy-CANopen V1.0.eds",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.0",
+      "fileName": "Easy-CANopen V1.0.eds",
+      "size": "0 MB",
+      "format": "EDS",
+      "searchKey": "01440326+01-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440326%2B01-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440326-RCE",
+      "title": "GSDML-V2.31-inovance-EASY-20230801.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": null,
+      "fileName": "GSDML-V2.31-inovance-EASY-20230801.xml",
+      "size": "0.1 MB",
+      "format": "XML",
+      "searchKey": "01440326-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440326-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440087-RCE",
+      "title": "GSDML-V2.31-inovance-H5U-20230403.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": null,
+      "fileName": "GSDML-V2.31-inovance-H5U-20230403.xml",
+      "size": "0.1 MB",
+      "format": "XML",
+      "searchKey": "01440087-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440087-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440020-RCE",
+      "title": "H3U-CANopen V1.0.eds",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.0",
+      "fileName": "H3U-CANopen V1.0.eds",
+      "size": "0 MB",
+      "format": "EDS",
+      "searchKey": "01440020-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440020-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440087+02-RCE",
+      "title": "H5U_V1.00.eds",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.00",
+      "fileName": "H5U_V1.00.eds",
+      "size": "0.1 MB",
+      "format": "EDS",
+      "searchKey": "01440087+02-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440087%2B02-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01440087+01-RCE",
+      "title": "H5U-CANopen V1.0.eds",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.0",
+      "fileName": "H5U-CANopen V1.0.eds",
+      "size": "0 MB",
+      "format": "EDS",
+      "searchKey": "01440087+01-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01440087%2B01-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "0101BW42+04-RCE",
+      "title": "INOCANCE_MD520CIA402(EOE)_1Axis_V1.17.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.17",
+      "fileName": "INOCANCE_MD520CIA402(EOE)_1Axis_V1.17.xml",
+      "size": "0.5 MB",
+      "format": "XML",
+      "searchKey": "0101BW42+04-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=0101BW42%2B04-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "0302B202-RCE",
+      "title": "INOVANCE_GL20(GL20S)_RTU_ECT32_3.1.2.9.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "3.1.2.9",
+      "fileName": "INOVANCE_GL20(GL20S)_RTU_ECT32_3.1.2.9.xml",
+      "size": "2.5 MB",
+      "format": "XML",
+      "searchKey": "0302B202-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=0302B202-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "01017165+03-RCE",
+      "title": "INOVANCE_MD500_1Axis_V1.07.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V1.07",
+      "fileName": "INOVANCE_MD500_1Axis_V1.07.xml",
+      "size": "0.5 MB",
+      "format": "XML",
+      "searchKey": "01017165+03-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=01017165%2B03-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "0302BC91-RCE",
+      "title": "INOVANCE_SV630N_1Axis_V16.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V16",
+      "fileName": "INOVANCE_SV630N_1Axis_V16.xml",
+      "size": "0.4 MB",
+      "format": "XML",
+      "searchKey": "0302BC91-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=0302BC91-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "0302BM51-RCE",
+      "title": "INOVANCE_SV660N_1Axis_V16.xml",
+      "category": "02_通信类",
+      "models": [
+        "设备描述文件"
+      ],
+      "version": "V16",
+      "fileName": "INOVANCE_SV660N_1Axis_V16.xml",
+      "size": "0.4 MB",
+      "format": "XML",
+      "searchKey": "0302BM51-RCE",
+      "officialUrl": "https://www.inovance.com/allResult?key=0302BM51-RCE",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00003368_PDF_CN",
+      "title": "MD500-ECAT EtherCAT通信扩展卡用户手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "B05",
+      "fileName": "PS00003368_PDF_CN_B05.PDF",
+      "size": "8.2 MB",
+      "format": "PDF",
+      "searchKey": "PS00003368_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00003368_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00003710_PDF_CN",
+      "title": "MD500-PN1 PROFINET通信扩展卡用户手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "C06",
+      "fileName": "PS00003710_PDF_CN_C06.PDF",
+      "size": "5.3 MB",
+      "format": "PDF",
+      "searchKey": "PS00003710_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00003710_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00014359_PDF_CN",
+      "title": "MD38TX1 隔离485通信扩展卡用户手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "A01",
+      "fileName": "PS00014359_PDF_CN_A01.PDF",
+      "size": "6.6 MB",
+      "format": "PDF",
+      "searchKey": "PS00014359_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00014359_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00017986_PDF_CN",
+      "title": "GE21-CAN-485通信扩展卡用户手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "A01",
+      "fileName": "PS00017986_PDF_CN_A01.PDF",
+      "size": "12.2 MB",
+      "format": "PDF",
+      "searchKey": "PS00017986_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00017986_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021937_PDF_CN",
+      "title": "GL20-2S485/GL20-2S485-MDB通信模块设备手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "A04",
+      "fileName": "PS00021937_PDF_CN_A04.PDF",
+      "size": "31 MB",
+      "format": "PDF",
+      "searchKey": "PS00021937_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021937_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00022009_PDF_CN",
+      "title": "GL20-RTU-ECT32通信接口模块设备手册-中文",
+      "category": "02_通信类",
+      "models": [
+        "总线与通信卡手册"
+      ],
+      "version": "A01",
+      "fileName": "PS00022009_PDF_CN_A01.PDF",
+      "size": "14.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00022009_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00022009_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021902_PDF_CN",
+      "title": "GL20-2HC/GL20-2HC-5V 2通道高速计数模块设备手册-中文",
+      "category": "03_扩展模块类",
+      "models": [
+        "高速计数及定位"
+      ],
+      "version": "A04",
+      "fileName": "PS00021902_PDF_CN_A04.pdf",
+      "size": "18.4 MB",
+      "format": "PDF",
+      "searchKey": "PS00021902_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021902_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021885_PDF_CN",
+      "title": "GL20-4AD/GL20-4AD-DZ模拟量输入模块设备手册-中文",
+      "category": "03_扩展模块类",
+      "models": [
+        "模拟量输入输出"
+      ],
+      "version": "A02",
+      "fileName": "PS00021885_PDF_CN_A02.pdf",
+      "size": "12.8 MB",
+      "format": "PDF",
+      "searchKey": "PS00021885_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021885_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021889_PDF_CN",
+      "title": "GL20-4DA模拟量输出模块设备手册-中文",
+      "category": "03_扩展模块类",
+      "models": [
+        "模拟量输入输出"
+      ],
+      "version": "A01",
+      "fileName": "PS00021889_PDF_CN_A01.pdf",
+      "size": "8.7 MB",
+      "format": "PDF",
+      "searchKey": "PS00021889_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021889_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021891_PDF_CN",
+      "title": "GL20-4PT热电阻温度检测模块设备手册-中文",
+      "category": "03_扩展模块类",
+      "models": [
+        "温度采集"
+      ],
+      "version": "A02",
+      "fileName": "PS00021891_PDF_CN_A02.pdf",
+      "size": "8.7 MB",
+      "format": "PDF",
+      "searchKey": "PS00021891_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021891_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00021892_PDF_CN",
+      "title": "GL20-4TC热电偶温度检测模块设备手册-中文",
+      "category": "03_扩展模块类",
+      "models": [
+        "温度采集"
+      ],
+      "version": "A02",
+      "fileName": "PS00021892_PDF_CN_A02.pdf",
+      "size": "8.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00021892_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00021892_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00006295_PDF_CN",
+      "title": "SV630N系列伺服用户手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV630N"
+      ],
+      "version": "D00",
+      "fileName": "PS00006295_PDF_CN_D00.pdf",
+      "size": "133.9 MB",
+      "format": "PDF",
+      "searchKey": "PS00006295_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00006295_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00006274_PDF_CN",
+      "title": "SV630ND系列伺服用户手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV630ND"
+      ],
+      "version": "B00",
+      "fileName": "PS00006274_PDF_CN_B00.pdf",
+      "size": "70.7 MB",
+      "format": "PDF",
+      "searchKey": "PS00006274_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00006274_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00006674_PDF_CN",
+      "title": "SV630ND系列伺服功能手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV630ND"
+      ],
+      "version": "B00",
+      "fileName": "PS00006674_PDF_CN_B00.pdf",
+      "size": "43.3 MB",
+      "format": "PDF",
+      "searchKey": "PS00006674_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00006674_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00006694_PDF_CN",
+      "title": "SV630ND系列伺服硬件手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV630ND"
+      ],
+      "version": "B00",
+      "fileName": "PS00006694_PDF_CN_B00.pdf",
+      "size": "20 MB",
+      "format": "PDF",
+      "searchKey": "PS00006694_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00006694_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00001741_PDF_CN",
+      "title": "SV660N系列伺服硬件手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV660N"
+      ],
+      "version": "D01",
+      "fileName": "PS00001741_PDF_CN_D01.pdf",
+      "size": "102.3 MB",
+      "format": "PDF",
+      "searchKey": "PS00001741_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00001741_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00001781_PDF_CN",
+      "title": "SV660N系列伺服功能手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV660N"
+      ],
+      "version": "D01",
+      "fileName": "PS00001781_PDF_CN_D01.pdf",
+      "size": "37.6 MB",
+      "format": "PDF",
+      "searchKey": "PS00001781_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00001781_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00005512_PDF_CN",
+      "title": "SV660N系列伺服用户手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV660N"
+      ],
+      "version": "D01",
+      "fileName": "PS00005512_PDF_CN_D01.pdf",
+      "size": "155.2 MB",
+      "format": "PDF",
+      "searchKey": "PS00005512_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00005512_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00005513_PDF_CN",
+      "title": "SV660P系列伺服用户手册-中文",
+      "category": "05_伺服驱动器",
+      "models": [
+        "SV660P"
+      ],
+      "version": "D01",
+      "fileName": "PS00005513_PDF_CN_D01.pdf",
+      "size": "117.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00005513_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00005513_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00003066_PDF_CN",
+      "title": "MD200系列简易变频器用户手册-中文",
+      "category": "06_变频器",
+      "models": [
+        "MD200"
+      ],
+      "version": "C08",
+      "fileName": "PS00003066_PDF_CN_C08.pdf",
+      "size": "9.6 MB",
+      "format": "PDF",
+      "searchKey": "PS00003066_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00003066_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "19010170-SC",
+      "title": "MD310系列通用变频器用户手册",
+      "category": "06_变频器",
+      "models": [
+        "MD310"
+      ],
+      "version": "B16",
+      "fileName": "19010170-SC_B16.pdf",
+      "size": "10.8 MB",
+      "format": "PDF",
+      "searchKey": "19010170-SC",
+      "officialUrl": "https://www.inovance.com/allResult?key=19010170-SC",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00001941_PDF_CN",
+      "title": "MD500系列通用变频器用户手册-中文",
+      "category": "06_变频器",
+      "models": [
+        "MD500"
+      ],
+      "version": "B14",
+      "fileName": "PS00001941_PDF_CN_B14.pdf",
+      "size": "116.6 MB",
+      "format": "PDF",
+      "searchKey": "PS00001941_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00001941_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00004205_PDF_CN",
+      "title": "MD520系列通用变频器硬件手册-中文",
+      "category": "06_变频器",
+      "models": [
+        "MD520"
+      ],
+      "version": "B03",
+      "fileName": "PS00004205_PDF_CN_B03.pdf",
+      "size": "96.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00004205_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00004205_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00004279_PDF_CN",
+      "title": "MD520系列通用变频器功能手册-中文",
+      "category": "06_变频器",
+      "models": [
+        "MD520"
+      ],
+      "version": "B07",
+      "fileName": "PS00004279_PDF_CN_B07.pdf",
+      "size": "37.2 MB",
+      "format": "PDF",
+      "searchKey": "PS00004279_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00004279_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00012134_PDF_CN",
+      "title": "MD520系列通用变频器用户手册-中文",
+      "category": "06_变频器",
+      "models": [
+        "MD520"
+      ],
+      "version": "B06",
+      "fileName": "PS00012134_PDF_CN_B06.pdf",
+      "size": "132.1 MB",
+      "format": "PDF",
+      "searchKey": "PS00012134_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00012134_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "InoTouchPad帮助手册-中文（V1R7）",
+      "title": "InoTouchPad帮助手册-中文（V1R7）",
+      "category": "07_触摸屏",
+      "models": [
+        "InoTouchPad"
+      ],
+      "version": "V1R7",
+      "fileName": "InoTouchPad帮助手册-中文（V1R7）.chm",
+      "size": "34.5 MB",
+      "format": "CHM",
+      "searchKey": "InoTouchPad帮助手册-中文",
+      "officialUrl": "https://www.inovance.com/allResult?key=InoTouchPad%E5%B8%AE%E5%8A%A9%E6%89%8B%E5%86%8C-%E4%B8%AD%E6%96%87",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "InoTouchPad帮助手册-中文（V1R8）",
+      "title": "InoTouchPad帮助手册-中文（V1R8）",
+      "category": "07_触摸屏",
+      "models": [
+        "InoTouchPad"
+      ],
+      "version": "V1R8",
+      "fileName": "InoTouchPad帮助手册-中文（V1R8）.chm",
+      "size": "41.8 MB",
+      "format": "CHM",
+      "searchKey": "InoTouchPad帮助手册-中文",
+      "officialUrl": "https://www.inovance.com/allResult?key=InoTouchPad%E5%B8%AE%E5%8A%A9%E6%89%8B%E5%86%8C-%E4%B8%AD%E6%96%87",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00002787_PDF_CN",
+      "title": "IT7000系列HMI产品选型-中文",
+      "category": "07_触摸屏",
+      "models": [
+        "IT7000"
+      ],
+      "version": "B03",
+      "fileName": "PS00002787_PDF_CN_B03.pdf",
+      "size": "12.6 MB",
+      "format": "PDF",
+      "searchKey": "PS00002787_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00002787_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00003206_PDF_CN",
+      "title": "IT7000系列HMI应用案例-中文",
+      "category": "07_触摸屏",
+      "models": [
+        "IT7000"
+      ],
+      "version": "A03",
+      "fileName": "PS00003206_PDF_CN_A03.pdf",
+      "size": "23.2 MB",
+      "format": "PDF",
+      "searchKey": "PS00003206_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00003206_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00005849_PDF_CN",
+      "title": "IT7000系列人机界面用户手册-中文",
+      "category": "07_触摸屏",
+      "models": [
+        "IT7000"
+      ],
+      "version": "A08",
+      "fileName": "PS00005849_PDF_CN_A08.pdf",
+      "size": "11.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00005849_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00005849_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00018769_PDF_CN",
+      "title": "IT7000系列HMI产品与多设备通信手册-中文",
+      "category": "07_触摸屏",
+      "models": [
+        "IT7000"
+      ],
+      "version": "A01",
+      "fileName": "PS00018769_PDF_CN_A01.pdf",
+      "size": "9.5 MB",
+      "format": "PDF",
+      "searchKey": "PS00018769_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00018769_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "PS00022010_PDF_CN",
+      "title": "GL20系列模块系统手册-中文",
+      "category": "08_远程IO",
+      "models": [
+        "GL20"
+      ],
+      "version": "A03",
+      "fileName": "PS00022010_PDF_CN_A03.pdf",
+      "size": "195.9 MB",
+      "format": "PDF",
+      "searchKey": "PS00022010_PDF_CN",
+      "officialUrl": "https://www.inovance.com/allResult?key=PS00022010_PDF_CN",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "单点功能案例_1.0.0",
+      "title": "单点功能案例",
+      "category": "09_案例工程",
+      "models": [
+        "HMI案例"
+      ],
+      "version": "1.0.0",
+      "fileName": "单点功能案例_1.0.0.zip",
+      "size": "49 MB",
+      "format": "ZIP",
+      "searchKey": "单点功能案例",
+      "officialUrl": "https://www.inovance.com/allResult?key=%E5%8D%95%E7%82%B9%E5%8A%9F%E8%83%BD%E6%A1%88%E4%BE%8B",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "脚本案例_1.0.0",
+      "title": "脚本案例",
+      "category": "09_案例工程",
+      "models": [
+        "HMI案例"
+      ],
+      "version": "1.0.0",
+      "fileName": "脚本案例_1.0.0.zip",
+      "size": "18.9 MB",
+      "format": "ZIP",
+      "searchKey": "脚本案例",
+      "officialUrl": "https://www.inovance.com/allResult?key=%E8%84%9A%E6%9C%AC%E6%A1%88%E4%BE%8B",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "通信案例_1.0.0",
+      "title": "通信案例",
+      "category": "09_案例工程",
+      "models": [
+        "HMI案例"
+      ],
+      "version": "1.0.0",
+      "fileName": "通信案例_1.0.0.zip",
+      "size": "13.3 MB",
+      "format": "ZIP",
+      "searchKey": "通信案例",
+      "officialUrl": "https://www.inovance.com/allResult?key=%E9%80%9A%E4%BF%A1%E6%A1%88%E4%BE%8B",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "组合案例_1.0.0",
+      "title": "组合案例",
+      "category": "09_案例工程",
+      "models": [
+        "HMI案例"
+      ],
+      "version": "1.0.0",
+      "fileName": "组合案例_1.0.0.zip",
+      "size": "43.6 MB",
+      "format": "ZIP",
+      "searchKey": "组合案例",
+      "officialUrl": "https://www.inovance.com/allResult?key=%E7%BB%84%E5%90%88%E6%A1%88%E4%BE%8B",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    },
+    {
+      "id": "EIP标签通信库_V2.0.2.9",
+      "title": "EIP标签通信库V2.0.2.9",
+      "category": "10_功能块库",
+      "models": [],
+      "version": "V2.0.2.9",
+      "fileName": "EIP标签通信库_V2.0.2.9.zip",
+      "size": "131.7 MB",
+      "format": "ZIP",
+      "searchKey": "EIP标签通信库",
+      "officialUrl": "https://www.inovance.com/allResult?key=EIP%E6%A0%87%E7%AD%BE%E9%80%9A%E4%BF%A1%E5%BA%93",
+      "checkedOn": "2026-12-14",
+      "access": "official-search",
+      "downloadVerified": false
+    }
+  ]
+}
