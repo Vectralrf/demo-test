@@ -463,6 +463,31 @@ public sealed unsafe partial class AutoshopEngine
     // V1.0-E: CONFIGURE MOTION AXES (PULSE / VIRTUAL / ETHERCAT SERVO AXES)
     // =========================================================================
 
+    private object HandleSetMaxMcid(JsonElement args)
+    {
+        string projectPath = RequireStr(args, "projectPath");
+        int count = GetNullableInt(args, "count") ?? throw new ArgumentException("'count' is required.");
+        string full = Path.GetFullPath(projectPath.Trim());
+        string hcpPath = Directory.Exists(full)
+            ? Directory.GetFiles(full, "*.hcp", SearchOption.TopDirectoryOnly).Single()
+            : full;
+        XDocument doc = HcpProjectXml.LoadHcp(hcpPath);
+        HcpProjectXml.SetRootCounter(doc, "MaxMCID", count);
+        HcpProjectXml.SaveHcp(doc, hcpPath);
+        var written = HcpProjectXml.LoadHcp(hcpPath);
+        if ((int?)written.Root?.Element("MaxMCID") != count) throw new IOException("MaxMCID 回读校验失败");
+        return new { ok = true, hcpPath, maxMCID = count };
+    }
+
+    private object HandleReadMotionAxes(JsonElement args)
+    {
+        string projectPath = RequireStr(args, "projectPath");
+        string full = Path.GetFullPath(projectPath.Trim());
+        string dir = Directory.Exists(full) ? full : Path.GetDirectoryName(full) ?? full;
+        var axes = HardwareAndMotionConfig.ReadAxesFromProject(dir);
+        return new { ok = true, projectDir = dir, axisCount = axes.Count, axes };
+    }
+
     private object HandleConfigureMotionAxes(JsonElement args)
     {
         string projectPath = RequireStr(args, "projectPath");

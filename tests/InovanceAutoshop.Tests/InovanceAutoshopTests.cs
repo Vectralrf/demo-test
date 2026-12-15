@@ -1,9 +1,10 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
 using InovanceAutoshop.Worker;
 using Xunit;
+using Live = InovanceAutoshop.McpServer.LiveEditor;
 
 namespace InovanceAutoshop.Tests;
 
@@ -52,6 +53,11 @@ public class CodecAndConfigUnitTests
             File.WriteAllBytes(Path.Combine(srcDir, "MAIN.LD"), [0x41, 0x75, 0x74, 0x6F]);
 
             HcppPackSummary summary = HcppContainer.Pack(srcDir, hcppPath, containerVer);
+            var snapshot = HcppContainer.ResolveReadOnly(hcppPath);
+            Assert.Equal(hcppPath, snapshot.SnapshotPath);
+            Assert.NotNull(snapshot.SnapshotUtc);
+            Assert.Contains("可能过期", snapshot.SnapshotWarning);
+            Assert.False(snapshot.AutoPackHcpp);
             Assert.Equal(containerVer, summary.Version);
             Assert.Equal(3, summary.EntryCount);
             Assert.True(File.Exists(hcppPath));
@@ -161,6 +167,35 @@ public class CodecAndConfigUnitTests
 
 public class LiveStatusReviewTests
 {
+    [Fact]
+    public void BackupIsBoundToProjectPouAndBody()
+    {
+        var root = Directory.CreateTempSubdirectory("live-review-").FullName;
+        var file = Live.SaveBackup(root, root, "Demo", "X := 1;");
+        Assert.Equal("X := 1;", Live.LoadBackup(root, root, "Demo", file));
+        Assert.Throws<IOException>(() => Live.LoadBackup(root, root, "Other", file));
+        Assert.Throws<IOException>(() => Live.LoadBackup(root, root + "-other", "Demo", file));
+        Assert.Throws<IOException>(() => Live.LoadBackup(root + "-other", root, "Demo", file));
+        File.WriteAllText(file, "X := 2;");
+        Assert.Throws<IOException>(() => Live.LoadBackup(root, root, "Demo", file));
+        File.WriteAllText(file, "");
+        Assert.Throws<IOException>(() => Live.LoadBackup(root, root, "Demo", file));
+    }
+
+    [Fact]
+    public void DiagnosticRequiresReadableNonEmptyText()
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory("live-diag-").FullName, "Demo.rst");
+        Assert.Null(Live.ReadDiagnostic(path));
+        File.WriteAllText(path, "  ");
+        Assert.Null(Live.ReadDiagnostic(path));
+        File.WriteAllText(path, "Success!");
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Assert.Null(Live.ReadDiagnostic(path));
+        Assert.Equal("Success!", Live.ReadDiagnostic(path));
+        File.WriteAllText(path, "9,12,错误");
+        Assert.Equal("9,12,错误", Live.ReadDiagnostic(path));
+    }
+
     [Theory]
     [InlineData("未登录::USB", true)]
     [InlineData("未登录:IP:192.0.2.11", true)]
@@ -171,6 +206,36 @@ public class LiveStatusReviewTests
     [InlineData("", false)]
     public void RecognizesDisconnectedLoginLabel(string label, bool expected)
         => Assert.Equal(expected, InovanceAutoshop.McpServer.LiveEditor.IsLoggedOut(label));
+}
+
+public class LiveBackupRetentionTests
+{
+    [Fact]
+    public void SaveBackup_KeepsNewest100PerProjectAndProgram()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "autoshop-backup-retention-" + Guid.NewGuid().ToString("N"));
+        string projA = Path.Combine(Path.GetTempPath(), "autoshop-proj-A-" + Guid.NewGuid().ToString("N"));
+        string projB = Path.Combine(Path.GetTempPath(), "autoshop-proj-B-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            for (int i = 0; i < 105; i++)
+                InovanceAutoshop.McpServer.LiveEditor.SaveBackup(root, projA, "SBR_TEST", $"text {i}");
+            var all = InovanceAutoshop.McpServer.LiveEditor.ListBackups(root, projA, "SBR_TEST");
+            Assert.Equal(100, all.Count);
+            Assert.Contains(all, e => e.Text == "text 104");
+            Assert.DoesNotContain(all, e => e.Text == "text 0");
+
+            InovanceAutoshop.McpServer.LiveEditor.SaveBackup(root, projA, "SBR_OTHER", "other text");
+            InovanceAutoshop.McpServer.LiveEditor.SaveBackup(root, projB, "SBR_TEST", "other proj");
+            Assert.Equal(100, InovanceAutoshop.McpServer.LiveEditor.ListBackups(root, projA, "SBR_TEST").Count);
+            Assert.Single(InovanceAutoshop.McpServer.LiveEditor.ListBackups(root, projA, "SBR_OTHER"));
+            Assert.Single(InovanceAutoshop.McpServer.LiveEditor.ListBackups(root, projB, "SBR_TEST"));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
 }
 
 public class EndToEndMcpAndCompilerTests
@@ -240,6 +305,51 @@ public class EndToEndMcpAndCompilerTests
     }
 
     [Theory]
+    [InlineData("Struct", "struct", "Mock.stru")]
+    [InlineData("Var", "variables", "Sample.gvt")]
+    [InlineData("Axis", "axis", "EtherCat.dat")]
+    [InlineData("Slave", "slave", "EtherCat.dat")]
+    public void LiveEditor_ApplyRejectsStaleProject(string kind, string tool, string file)
+    {
+        string dir = Directory.CreateTempSubdirectory("autoshop-apply-").FullName;
+        string id = Guid.NewGuid().ToString("N");
+        string planRoot = Directory.CreateDirectory(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "AutoShopShared", "Live" + kind + "Plans")).FullName;
+        string plan = Path.Combine(planRoot, id + ".json");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "test.hcp"), "synthetic");
+            string path = Path.Combine(dir, file);
+            File.WriteAllText(path, "initial");
+            var baseHash = InovanceAutoshop.McpServer.LivePlanGuard.Capture(dir, kind);
+            File.WriteAllText(plan, JsonSerializer.Serialize(new { id, project = dir, state = "prepared", baseHash }));
+            File.WriteAllText(path, "changed");
+            var result = RunCli("autoshop_live_" + tool + "_apply", new { planId = id });
+            using var json = JsonDocument.Parse(result.Stdout);
+            Assert.False(json.RootElement.GetProperty("ok").GetBoolean());
+            Assert.Contains("工程内容已变化", json.RootElement.GetProperty("error").GetString());
+            Assert.Equal("changed", File.ReadAllText(path));
+        }
+        finally
+        {
+            File.Delete(plan);
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("autoshop_live_struct_prepare")]
+    [InlineData("autoshop_live_struct_apply")]
+    [InlineData("autoshop_live_variables_prepare")]
+    [InlineData("autoshop_live_variables_apply")]
+    [InlineData("autoshop_live_axis_prepare")]
+    [InlineData("autoshop_live_axis_apply")]
+    [InlineData("autoshop_live_slave_prepare")]
+    [InlineData("autoshop_live_slave_apply")]
+    [InlineData("autoshop_live_verify")]
+    [InlineData("autoshop_live_restore")]
+    [InlineData("autoshop_live_open")]
     [InlineData("autoshop_live_read")]
     [InlineData("autoshop_live_edit")]
     [InlineData("autoshop_live_compile")]
@@ -295,7 +405,7 @@ public class EndToEndMcpAndCompilerTests
         p.WaitForExit(10_000);
 
         Assert.Equal(File.ReadAllText(Path.Combine(RepoRoot, "VERSION")).Trim(), responses[0].RootElement.GetProperty("result").GetProperty("serverInfo").GetProperty("version").GetString());
-        Assert.True(responses[1].RootElement.GetProperty("result").GetProperty("tools").GetArrayLength() >= 27);
+        Assert.True(responses[1].RootElement.GetProperty("result").GetProperty("tools").GetArrayLength() >= 39);
         Assert.True(responses[2].RootElement.GetProperty("result").GetProperty("resources").GetArrayLength() >= 3);
         Assert.Contains("MC_MoveAbsolute", responses[3].RootElement.GetProperty("result").GetProperty("contents")[0].GetProperty("text").GetString());
         Assert.True(responses[4].RootElement.GetProperty("result").GetProperty("prompts").GetArrayLength() >= 3);

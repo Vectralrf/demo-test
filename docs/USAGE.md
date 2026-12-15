@@ -3,16 +3,22 @@
 <a id="live"></a>
 ## 打开工程时编辑 ST 和编译
 
-升级后让客户端指向新版程序，重启客户端或重连 MCP。工具列表应包含下表的四个工具。先用获准的测试副本，确认客户端可以处理源码。读取当前编辑器会把未保存内容交给客户端。
+升级后让客户端指向新版程序，重启客户端或重连 MCP。工具列表应包含下表中的实时工具。先用获准的测试副本，确认客户端可以处理源码。读取当前编辑器会把未保存内容交给客户端。
 
 | 工具 | 输入与行为 |
 | --- | --- |
 | `autoshop_live_status` | 无参数。逐个核对工程目录、当前程序和 `session`。要求 `offline=true` 且 `st=true`。 |
+| `autoshop_live_open` | 传完整程序名和当前 session，切换后使用返回的新 session。未打开的 ST 页仅在测试副本上显式传 allowTreeOpen=true 试用，工具向工程树发送定向双击消息。若弹窗或超时，请停止并人工检查。 |
+| `autoshop_live_verify` | 传 session 和可选的 expectedRevision，检查 matchesExpected 和 suspicious。 |
+| `autoshop_live_history` | 查看当前程序的备份记录，最多保留 100 份。 |
+| `autoshop_live_restore` | 传 session、当前 revision 和 backup、stepsBack、atTime 三者之一。仅恢复同工程同程序的 rc.4 新格式非空备份，恢复前自动备份当前正文。旧版备份仅供人工核对。 |
 | `autoshop_live_read` | 传入 `session`，获取当前正文、版本 `revision` 和未保存标记 `modified`。 |
 | `autoshop_live_edit` | 传入 `session`、最新 `revision`、只出现一次的非空原文 `before` 和替换文本 `after`。保留换行，写入后核对正文。 |
 | `autoshop_live_compile` | 传入 `session` 和最新 `revision`。确认允许保存整个工程后，才向已核验的 AutoShop 程序版本请求全部编译。 |
 
 **写入与恢复**　编辑会移动 ST 编辑框内的插入点。可以操作其他窗口，写入时请勿同时在同一编辑框打字或改变选区。每次替换前会把该页原文以明文保存在 `%LOCALAPPDATA%\AutoShopShared\LiveBackups`，返回值里的 `backup` 指向对应文件。需要恢复时先核对备份和当前内容，再在编辑器内恢复。备份只含正文，不可直接覆盖工程中的二进制文件。
+
+**归档快照**　read_pou 和 inspect_project 若返回 snapshotPath，请同时查看 snapshotUtc 和 warning。快照可能早于编辑器内容，核对当前页用 live_read。
 
 **排错**
 
@@ -20,6 +26,19 @@
 - `offline=false` 表示未能确认离线。检查窗口是否有对话框，并确认界面同时显示“未登录”和“未连接”。rc.2 已修复 IPv4 网口误判。不要绕过检查或直接改写打开的工程文件。
 - 版本冲突、切换程序页或写入超时时，重新查询状态并回读，核对差异后再决定是否继续。
 - 编译可能保存其他程序页。工具检查两个新生成的非空 PRG 文件，已修改的 ST 还需本次成功诊断。未改动的 ST 可能复用上次结果。改回原文后若提示未确认，检查 AutoShop 输出，不要反复发起编译。编译通过不代表完成现场验证。
+
+## 半自动修改与从站预览
+
+先保存工程副本。准备时生成 planId，退出 AutoShop 后再应用。rc.12 及更早版本的旧计划需要重新准备。应用前如果表文件、成员或总线配置变化，请按最新内容重新核对计划，不要重复提交。
+
+| 功能 | 准备工具 | 应用工具 | 结果 |
+| --- | --- | --- | --- |
+| 结构体 | autoshop_live_struct_prepare | autoshop_live_struct_apply | 复核现有成员后更新结构体 |
+| 变量和实例 | autoshop_live_variables_prepare | autoshop_live_variables_apply | 核对表文件后增改 |
+| 运动轴 | autoshop_live_axis_prepare | autoshop_live_axis_apply | 先在临时副本核对 MaxMCID，写入后回读，异常时尝试恢复两份文件 |
+| EtherCAT 从站 | autoshop_live_slave_prepare | autoshop_live_slave_apply | 仅内存预览，返回 previewOnly=true，工程保持不变 |
+
+**从站预览不分配 PDO 和 IO 地址。** 即使返回 ok=true，也只代表预览成功。实际从站请通过 AutoShop 设备库添加并核对映射。工程修改后请重新打开副本、编译和检查诊断。若回滚失败，请用返回的工程备份恢复。
 
 ## 试用顺序
 

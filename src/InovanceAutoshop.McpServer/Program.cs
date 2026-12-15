@@ -277,7 +277,7 @@ public static class Program
                             ["serverInfo"] = new JsonObject
                             {
                                 ["name"] = "inovance-autoshop-mcp",
-                                ["version"] = "1.3.0-rc.2"
+                                ["version"] = "1.3.0-rc.13"
                             },
                             ["instructions"] = "Zero-GUI headless MCP server for Inovance AutoShop PLCs (H5U, H5U-A8/A16, Easy500, Easy300, H3U, H2U, H1U, ITU7000). Supports full project lifecycle: hardware & Ethernet/Modbus-TCP/COM-RTU/GL20 module config, Pulse/Virtual/EtherCAT Motion Control axes & MC_* compilation, ENUMs, STRUCTs, 1D-3D ARRAYs, multi-GVT RETAIN variables, ST & LD Functions (.FC) and Function Blocks (.FB), Interrupt POUs (INT_*), multi-branch Ladder (.LD), .flib library import, live CPU instruction catalog search, HMI tag CSV export (Weintek EBPro / InoTouch / AutoShop), native headless compilation, and PPCH v0x0200/v0x0300 .hcpp packaging."
                         };

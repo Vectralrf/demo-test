@@ -134,6 +134,14 @@ public sealed class WorkerClient : IDisposable
 
     public async Task<JsonElement> CallAsync(string action, JsonElement args, CancellationToken ct = default)
     {
+        if (action is "live_struct_prepare" or "live_struct_apply")
+            return await LiveStructWorkflow.RunAsync(action, args, this, ct);
+        if (action is "live_variables_prepare" or "live_variables_apply")
+            return await LiveVarWorkflow.RunAsync(action, args, this, ct);
+        if (action is "live_axis_prepare" or "live_axis_apply")
+            return await LiveAxisWorkflow.RunAsync(action, args, this, ct);
+        if (action is "live_slave_prepare" or "live_slave_apply")
+            return LiveSlaveWorkflow.Run(action, args, ct);
         await _lock.WaitAsync(ct);
         try
         {

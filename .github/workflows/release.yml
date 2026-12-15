@@ -21,23 +21,23 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Resolve tag
         id: tag
         shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          fi
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]]
+          test "$RELEASE_TAG" = "v$(tr -d '\r\n' < VERSION)"
+          echo "name=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Package documentation bundle
+      - name: Package installable source
         shell: bash
         run: |
           mkdir -p dist
-          zip -r "dist/autoshop-mcp-pro-${{ steps.tag.outputs.name }}-docs.zip" \
-            README.md AGENTS.md CHANGELOG.md VERSION LICENSE Install.cmd docs skills -x '*.git*'
+          git archive --format=zip --prefix=AutoShop-MCP-Pro/ -o "dist/autoshop-mcp-pro-${{ steps.tag.outputs.name }}-source.zip" HEAD
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -48,22 +48,17 @@ jobs:
           generate_release_notes: true
           files: dist/*.zip
           body: |
-            ## AutoShop MCP Pro ${{ steps.tag.outputs.name }}
+            ## Windows 试用版 · 39 个本地工程工具
 
-            汇川 AutoShop PLC 的本地 MCP 工具集，零界面调用 AutoShop 原生编译器，提供 23 个工具：
-            工程创建/读写、ST 与梯形图写入、变量/结构体/枚举、硬件与运动轴配置、编译、静态审查（`autoshop_review_project`）、HMI 变量导出。
+            | AutoShop 状态 | 可以做什么 |
+            | --- | --- |
+            | 保持打开、PLC 离线 | 编辑 ST、切换标签、校验、回退、编译。未打开的 ST 页仅支持试验性打开。 |
+            | 先准备计划，退出后应用 | 修改已有结构体、变量和实例、新增轴。旧计划需要重新生成。 |
+            | 离线处理工程文件 | 梯形图 IL、FB／FC、硬件配置、工程打包与变量导出。 |
+            | 暂不支持 | 在线 PLC 操作、实时梯形图编辑、真实从站增删与 PDO／IO 分配。从站功能仅做内存预览。 |
 
-            ### 安装
-            1. Windows 10/11 + 已安装的 AutoShop（本版实测 4.12.0.2）
-            2. .NET 8 SDK（64 位系统另装 **x86** .NET Runtime 8）
-            3. 下载本页 `docs.zip` 或直接源码 ZIP，解压后双击 `Install.cmd`
-            4. 详细步骤见 `docs/INSTALL.md`
+            **安装**　下载下方以 `-source.zip` 结尾的附件，完整解压，双击 `Install.cmd`。需要 Windows 10/11、已安装的 AutoShop、.NET 8 SDK 和 x86 .NET Runtime 8。更新后重连 MCP，核对工具数量。
 
-            ### 验证
-            ```
-            inovance-autoshop-mcp cli autoshop_doctor
-            ```
+            **先试副本。** 全部编译可能保存整个工程。H3U 暂勿使用删除变量。未提供厂商软件、手册或公司工程。
 
-            ### 已知限制
-            - 需要本机安装 AutoShop，CI 只跑单元测试，实机端到端用例（`LiveAutoShop*`）需在装好 AutoShop 的机器上运行
-            - 非汇川官方项目，基于 jkdodin2003/inovance-autoshop-mcp 的独立增强版
+            [完整能力表](https://github.com/${{ github.repository }}/blob/${{ steps.tag.outputs.name }}/README.md) · [安装指南](https://github.com/${{ github.repository }}/blob/${{ steps.tag.outputs.name }}/docs/INSTALL.md) · [更新日志](https://github.com/${{ github.repository }}/blob/${{ steps.tag.outputs.name }}/CHANGELOG.md)

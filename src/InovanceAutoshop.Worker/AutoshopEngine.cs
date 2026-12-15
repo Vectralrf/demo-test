@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -279,12 +279,15 @@ public sealed unsafe partial class AutoshopEngine
                     if(!review.ok || (GetBool(args,"strictReview",false) && review.warningCount>0))
                         return new {ok=false,error="静态检查未通过，尚未执行写入。",review};
                 }
-                if (action is not ("inspect_project" or "read_pou" or "export_hmi_tags" or "pack_hcpp" or "create_project")
+                if (action is not ("inspect_project" or "read_pou" or "export_hmi_tags" or "pack_hcpp" or "create_project" or "snapshot_project" or "read_motion_axes" or "set_max_mcid")
                     && args.ValueKind == JsonValueKind.Object && GetStr(args, "projectPath") is string target
                     && (action != "build_project" || GetBool(args, "incremental", false)))
                     backup = HcppContainer.Snapshot(target);
                 object result = action switch
                 {
+                    "snapshot_project" => new { ok = true, backupPath = HcppContainer.Snapshot(RequireStr(args, "projectPath")) },
+                    "read_motion_axes" => HandleReadMotionAxes(args),
+                    "set_max_mcid" => HandleSetMaxMcid(args),
                     "doctor" => HandleDoctor(),
                     "list_models" => HandleListModels(args),
                     "unpack_hcpp" => HandleUnpackHcpp(args),
@@ -638,7 +641,7 @@ public sealed unsafe partial class AutoshopEngine
     {
         string projectPath = RequireStr(args, "projectPath");
         bool includeCode = GetBool(args, "includePouSource", defaultValue: true);
-        ProjectWorkspaceContext ws = HcppContainer.ResolveWorkspace(projectPath, isCreate: false, packHcppOverride: false);
+        ProjectWorkspaceContext ws = HcppContainer.ResolveReadOnly(projectPath);
 
         XDocument doc = HcpProjectXml.LoadHcp(ws.HcpPath);
         bool isH530 = HcpProjectXml.IsH530Document(doc);
@@ -756,6 +759,7 @@ public sealed unsafe partial class AutoshopEngine
         return new
         {
             ok = true,
+            snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
             projectName = ws.ProjectName,
             hcpPath = ws.HcpPath,
             projectDir = ws.ProjectDir,
@@ -1139,7 +1143,7 @@ public sealed unsafe partial class AutoshopEngine
         string projectPath = RequireStr(args, "projectPath");
         string pouName = RequireStr(args, "pouName").Trim();
 
-        ProjectWorkspaceContext ws = HcppContainer.ResolveWorkspace(projectPath, isCreate: false, packHcppOverride: false);
+        ProjectWorkspaceContext ws = HcppContainer.ResolveReadOnly(projectPath);
         XDocument doc = HcpProjectXml.LoadHcp(ws.HcpPath);
         bool isH530 = HcpProjectXml.IsH530Document(doc);
 
@@ -1160,6 +1164,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 language = "LD",
@@ -1176,6 +1181,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 language = "ST",
@@ -1191,6 +1197,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 language = rec.FileType == 81 ? "ST" : "LD",
@@ -1204,6 +1211,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 language = rec.FileType == 82 ? "ST" : "LD",
@@ -1217,6 +1225,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 kind = "ENUM",
@@ -1229,6 +1238,7 @@ public sealed unsafe partial class AutoshopEngine
             return new
             {
                 ok = true,
+                snapshotPath = ws.SnapshotPath, snapshotUtc = ws.SnapshotUtc, warning = ws.SnapshotWarning,
                 pouName = rec.Caption,
                 fileName = rec.FileName,
                 kind = "STRUCT",

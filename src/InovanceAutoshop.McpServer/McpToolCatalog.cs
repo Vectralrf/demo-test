@@ -79,6 +79,7 @@ public static class McpToolCatalog
         {
             props["before"] = Prop("string", "非空且仅出现一次的原文");
             props["after"] = Prop("string", "替换后的文本");
+            props["matchMode"] = Prop("string", "可选：'exact'（默认）或 'trimTrailingWhitespace'（忽略每行行尾空格/Tab 后唯一匹配）");
             required.AddRange(["before", "after"]);
         }
         return Schema(props, required.ToArray());
@@ -88,10 +89,78 @@ public static class McpToolCatalog
     {
         return new List<McpToolDefinition>
         {
-            new("autoshop_live_status","live_status","列出打开的 AutoShop 项目和活动程序，不读取源代码。",Schema(new JsonObject(),Array.Empty<string>())),
-            new("autoshop_live_read","live_read","读取已显示的 ST 编辑器正文及版本。",LiveSchema(false)),
-            new("autoshop_live_edit","live_edit","按版本和唯一原文替换当前 ST 编辑器中的文本，不保存或下载。",LiveSchema(true)),
-            new("autoshop_live_compile","live_compile","通过已打开的离线 AutoShop 请求全部编译，IDE 可能保存工程。",LiveSchema(false,true)),
+            new("autoshop_live_status","live_status","列出打开的 AutoShop 项目、活动程序和 ST 程序清单（含已打开的程序页）。",Schema(new JsonObject(),Array.Empty<string>())),
+            new("autoshop_live_read","live_read","读取已显示的 ST 编辑器正文及版本，并返回可疑断词/控制字符检查。",LiveSchema(false)),
+            new("autoshop_live_edit","live_edit","按版本和唯一原文替换当前 ST 编辑器中的文本，不保存或下载。支持 matchMode='trimTrailingWhitespace' 容错行尾空白。",LiveSchema(true)),
+            new("autoshop_live_compile","live_compile","通过已打开的离线 AutoShop 请求全部编译并等待结果，返回 120 秒内采集到的 .rst 诊断（含失败单元与行号）及产物状态。",LiveSchema(false,true)),
+            new("autoshop_live_open","live_open","在已打开的 AutoShop 窗口中切换到已打开的程序页（MDI 标签），返回新 session；未打开的 ST 页可显式启用试验性工程树打开，会自动关闭已知的“试图执行的操作不受支持。”提示，其他对话框原样保留并报错。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "可选：live_status 返回的窗口标识；只有一个窗口时可省略"),
+                ["allowTreeOpen"] = Prop("boolean", "默认 false。仅经明确请求，配合 session 在工程树定位并打开未打开的 ST 页；仅自动关闭已知良性提示"),
+                ["pou"] = Prop("string", "完整程序名（如 SBR_001_Demo）")
+            }, new[] { "pou" })),
+            new("autoshop_live_verify","live_verify","回读当前 ST 编辑器正文，返回 revision/modified，可选核对 expectedRevision，并扫描被 Tab/控制符拆开的关键字等可疑损坏。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["expectedRevision"] = Prop("string", "可选：期望的 revision（live_read/live_edit/live_compile 返回）")
+            }, new[] { "session" })),
+            new("autoshop_live_struct_prepare","live_struct_prepare","半自动结构体修改第 1 步：校验要写入的结构体（members 完整成员表或 addMembers 追加成员），生成 planId 并提示退出 AutoShop。要求当前 ST 页无未保存改动；本步不改工程文件。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["name"] = Prop("string", "完整 STRUCT 名（如 Stru_Axis）"),
+                ["members"] = Prop("array", "可选：完整成员对象数组 [{name,dataType,initValue?,comment?}]，与 addMembers 二选一"),
+                ["addMembers"] = Prop("array", "可选：追加的成员对象数组 [{name,dataType,initValue?,comment?}]，与 members 二选一")
+            }, new[] { "session", "name" })),
+            new("autoshop_live_struct_apply","live_struct_apply","半自动结构体修改第 2 步：确认 AutoShop 已完全退出后，离线把计划中的结构体写入工程并自动备份工程，随后请重新打开 AutoShop 并用 live_compile 验证。",Schema(new JsonObject
+            {
+                ["planId"] = Prop("string", "live_struct_prepare 返回的 planId")
+            }, new[] { "planId" })),
+            new("autoshop_live_variables_prepare","live_variables_prepare","半自动变量/功能块实例修改第 1 步：校验 variables（全局变量表变量或 isFbInstance 功能块实例），生成 planId；要求当前 ST 页无未保存改动，本步不改工程文件。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["tableName"] = Prop("string", "可选：默认目标 GVL 表名（如 GVL_HMI；未指定时为 MainVar）；单个变量可用变量对象里的 tableName 覆盖"),
+                ["variables"] = Prop("array", "变量对象数组 [{name,dataType,tableName?,initValue?,comment?,retain?,softElem?,isFbInstance?}]；isFbInstance=true 时写入“功能块实例.fbi”")
+            }, new[] { "session", "variables" })),
+            new("autoshop_live_variables_apply","live_variables_apply","半自动变量/功能块实例修改第 2 步：确认 AutoShop 已完全退出后，离线调用 upsert_variables 写入 .gvt / 功能块实例.fbi 并自动备份工程，随后请重新打开 AutoShop 用 live_compile 验证。",Schema(new JsonObject
+            {
+                ["planId"] = Prop("string", "live_variables_prepare 返回的 planId")
+            }, new[] { "planId" })),
+            new("autoshop_live_axis_prepare","live_axis_prepare","半自动运动控制轴修改第 1 步：读取现有运动轴，校验新增轴（axisType=Virtual/Pulse/EtherCAT、axisId/名字唯一），生成 planId；不改工程文件。Pulse/EtherCAT 轴需显式 confirmHardware=true。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["etherCatCycleUs"] = Prop("integer", "可选：EtherCAT 周期微秒（如 2000）"),
+                ["confirmHardware"] = Prop("boolean", "默认 false；新增 Pulse/EtherCAT 物理轴时必须为 true"),
+                ["axes"] = Prop("array", "新增运动轴对象数组 [{name, axisType:'Virtual'|'Pulse'|'EtherCAT', axisId?, pulseChannel?, slaveStationId?, slaveModelName?, isLinear?, pulsesPerRev?, unitsPerRev?, maxVelocity?, maxAcceleration?, ...}]")
+            }, new[] { "session", "axes" })),
+            new("autoshop_live_axis_apply","live_axis_apply","半自动运动控制轴修改第 2 步：确认 AutoShop 已完全退出后，校验总线配置并备份工程，分阶段更新 EtherCat.dat 和 MaxMCID，失败时尝试恢复两份文件，随后请重新打开 AutoShop 用 live_compile 验证。",Schema(new JsonObject
+            {
+                ["planId"] = Prop("string", "live_axis_prepare 返回的 planId")
+            }, new[] { "planId" })),
+            new("autoshop_live_slave_prepare","live_slave_prepare","【试验性受限】EtherCAT 从站内存预览第 1 步：从现有同型号从站记录克隆，指定新名称/自动分配新节点号（可选 parent/slot），需显式 confirmClone=true；不分配 PDO/IO 映射，仅测试副本使用。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["template"] = Prop("string", "现有模板从站名称（如 旋转步进）"),
+                ["name"] = Prop("string", "新从站名称（唯一）"),
+                ["parent"] = Prop("string", "可选：覆盖父设备名（默认继承模板）"),
+                ["slot"] = Prop("string", "可选：覆盖端口/槽位（默认继承模板）"),
+                ["confirmClone"] = Prop("boolean", "必须为 true：确认已知限制、仅在测试副本中使用")
+            }, new[] { "session", "template", "name", "confirmClone" })),
+            new("autoshop_live_slave_apply","live_slave_apply","EtherCAT 从站预览第 2 步。仅验证内存结构，不分配 PDO/IO，不写回工程。ok 只代表预览成功。",Schema(new JsonObject
+            {
+                ["planId"] = Prop("string", "live_slave_prepare 返回的 planId")
+            }, new[] { "planId" })),
+            new("autoshop_live_history","live_history","列出当前工程/程序的 LiveBackups 有效快照（新→旧）。每条快照是某次 live_edit/live_restore 之前的正文；stepsBack=1 为最近一次操作前的状态，可传给 live_restore 回退。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识")
+            }, new[] { "session" })),
+            new("autoshop_live_restore","live_restore","用 LiveBackups 快照整体恢复当前 ST 编辑器正文（不保存或下载）。backup、stepsBack、atTime 三选一。",Schema(new JsonObject
+            {
+                ["session"] = Prop("string", "live_status 返回的窗口标识"),
+                ["revision"] = Prop("string", "live_read 或 live_edit 返回的当前版本"),
+                ["backup"] = Prop("string", "可选：LiveBackups 备份路径（.st）"),
+                ["stepsBack"] = Prop("integer", "可选：回退步数（1=撤销最近一次 live_edit/live_restore 前的状态；3=回到 3 次操作前的状态）"),
+                ["atTime"] = Prop("string", "可选：回到该本地时刻（yyyy-MM-dd HH:mm:ss）的状态：取该时刻之后第一次操作前的快照")
+            }, new[] { "session", "revision" })),
             new(
                 "autoshop_doctor",
                 "doctor",

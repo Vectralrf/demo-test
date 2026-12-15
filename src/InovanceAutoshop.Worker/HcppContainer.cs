@@ -13,6 +13,9 @@ public sealed class ProjectWorkspaceContext
     public required string ProjectDir { get; init; }
     public required string ProjectName { get; init; }
     public string? SourceHcppPath { get; init; }
+    public string? SnapshotPath { get; init; }
+    public DateTime? SnapshotUtc { get; init; }
+    public string? SnapshotWarning => SnapshotPath == null ? null : "读取的是磁盘归档快照，可能过期，不含未保存的编辑。请用 live_read 核对当前页。";
     public string? OriginalHash { get; init; }
     public bool AutoPackHcpp { get; init; }
 
@@ -30,9 +33,16 @@ public sealed class ProjectWorkspaceContext
 
 public static class HcppContainer
 {
+    static readonly List<string> ReadOnlyTempDirs = [];
     static HcppContainer()
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            lock (ReadOnlyTempDirs)
+                foreach (var d in ReadOnlyTempDirs)
+                    try { Directory.Delete(d, true); } catch { }
+        };
     }
 
     public static Encoding GbkEncoding => Encoding.GetEncoding(936);
@@ -362,5 +372,79 @@ public static class HcppContainer
             SourceHcppPath = pack ? Path.Combine(Path.GetDirectoryName(full) ?? full, dirName + ".hcpp") : null,
             AutoPackHcpp = pack
         };
+    }
+
+    static bool CanReadExclusiveSafe(string path)
+    {
+        try
+        {
+            using var _ = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return true;
+        }
+        catch { return false; }
+    }
+
+    static ProjectWorkspaceContext UnpackReadOnlySnapshot(string hcppPath)
+    {
+        string tmp = Directory.CreateTempSubdirectory("autoshop-readonly-").FullName;
+        lock (ReadOnlyTempDirs) ReadOnlyTempDirs.Add(tmp);
+        string snap = Path.Combine(tmp, Path.GetFileName(hcppPath));
+        using (var input = File.Open(hcppPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var output = File.Create(snap)) input.CopyTo(output);
+        string outDir = Path.Combine(tmp, "project");
+        Directory.CreateDirectory(outDir);
+        Unpack(snap, outDir, out string? mainHcp, out _, out _);
+        if (mainHcp == null || !File.Exists(mainHcp))
+            throw new IOException("归档中未找到 .hcp: " + hcppPath);
+        return new ProjectWorkspaceContext
+        {
+            HcpPath = mainHcp,
+            ProjectDir = Path.GetDirectoryName(mainHcp)!,
+            ProjectName = Path.GetFileNameWithoutExtension(mainHcp)!,
+            SnapshotPath = hcppPath,
+            SnapshotUtc = File.GetLastWriteTimeUtc(hcppPath),
+            SourceHcppPath = null,
+            OriginalHash = null,
+            AutoPackHcpp = false
+        };
+    }
+
+    /// <summary>
+    /// Read-only workspace resolution for read_pou / inspect_project.
+    /// Handles AutoShop holding the live .hcp open, and .hcpp archives whose sibling
+    /// _project folder drifted, by reading an isolated temp snapshot instead of mutating
+    /// or validating any working copy.
+    /// </summary>
+    public static ProjectWorkspaceContext ResolveReadOnly(string projectPath)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath))
+            throw new ArgumentException("projectPath is required.");
+        string full = Path.GetFullPath(projectPath.Trim());
+        string ext = Path.GetExtension(full);
+        string? hcpp = null;
+        if (string.Equals(ext, ".hcpp", StringComparison.OrdinalIgnoreCase) && File.Exists(full))
+        {
+            hcpp = full;
+        }
+        else if (string.Equals(ext, ".hcp", StringComparison.OrdinalIgnoreCase) && File.Exists(full))
+        {
+            if (!CanReadExclusiveSafe(full))
+            {
+                string sib = Path.Combine(Path.GetDirectoryName(full) ?? "", Path.GetFileNameWithoutExtension(full) + ".hcpp");
+                if (File.Exists(sib)) hcpp = sib;
+            }
+        }
+        else if (Directory.Exists(full))
+        {
+            string? hcp = Directory.EnumerateFiles(full, "*.hcp", SearchOption.TopDirectoryOnly).FirstOrDefault();
+            if (hcp != null && !CanReadExclusiveSafe(hcp))
+            {
+                string sib = Path.Combine(full, Path.GetFileNameWithoutExtension(hcp) + ".hcpp");
+                if (File.Exists(sib)) hcpp = sib;
+            }
+        }
+        return hcpp != null
+            ? UnpackReadOnlySnapshot(hcpp)
+            : ResolveWorkspace(projectPath, isCreate: false, packHcppOverride: false);
     }
 }
