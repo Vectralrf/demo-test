@@ -70,10 +70,28 @@ public static class McpToolCatalog
         };
     }
 
+    private static JsonObject LiveSchema(bool edit, bool compile = false)
+    {
+        var props = new JsonObject { ["session"] = Prop("string", "live_status 返回的窗口标识") };
+        var required = new List<string> { "session" };
+        if (edit || compile) { props["revision"] = Prop("string", "live_read 或 live_edit 返回的版本"); required.Add("revision"); }
+        if (edit)
+        {
+            props["before"] = Prop("string", "非空且仅出现一次的原文");
+            props["after"] = Prop("string", "替换后的文本");
+            required.AddRange(["before", "after"]);
+        }
+        return Schema(props, required.ToArray());
+    }
+
     private static IReadOnlyList<McpToolDefinition> BuildTools()
     {
         return new List<McpToolDefinition>
         {
+            new("autoshop_live_status","live_status","列出打开的 AutoShop 项目和活动程序，不读取源代码。",Schema(new JsonObject(),Array.Empty<string>())),
+            new("autoshop_live_read","live_read","读取已显示的 ST 编辑器正文及版本。",LiveSchema(false)),
+            new("autoshop_live_edit","live_edit","按版本和唯一原文替换当前 ST 编辑器中的文本，不保存或下载。",LiveSchema(true)),
+            new("autoshop_live_compile","live_compile","通过已打开的离线 AutoShop 请求全部编译，IDE 可能保存工程。",LiveSchema(false,true)),
             new(
                 "autoshop_doctor",
                 "doctor",

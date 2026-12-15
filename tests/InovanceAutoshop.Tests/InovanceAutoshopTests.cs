@@ -159,6 +159,20 @@ public class CodecAndConfigUnitTests
     }
 }
 
+public class LiveStatusReviewTests
+{
+    [Theory]
+    [InlineData("未登录::USB", true)]
+    [InlineData("未登录:IP:192.0.2.11", true)]
+    [InlineData("已登录:IP:192.0.2.11", false)]
+    [InlineData("未登录:IP:", false)]
+    [InlineData("未登录:IP:999.0.0.1", false)]
+    [InlineData("未登录:IP:192.0.2.11 已登录", false)]
+    [InlineData("", false)]
+    public void RecognizesDisconnectedLoginLabel(string label, bool expected)
+        => Assert.Equal(expected, InovanceAutoshop.McpServer.LiveEditor.IsLoggedOut(label));
+}
+
 public class EndToEndMcpAndCompilerTests
 {
     private static string RepoRoot
@@ -225,6 +239,18 @@ public class EndToEndMcpAndCompilerTests
         }
     }
 
+    [Theory]
+    [InlineData("autoshop_live_read")]
+    [InlineData("autoshop_live_edit")]
+    [InlineData("autoshop_live_compile")]
+    public void LiveEditor_RejectsInvalidSession(string tool)
+    {
+        var result = RunCli(tool, new { session = "invalid", revision = "stale", before = "a", after = "b" });
+        using var json = JsonDocument.Parse(result.Stdout);
+        Assert.False(json.RootElement.GetProperty("ok").GetBoolean());
+        Assert.True(json.RootElement.TryGetProperty("error", out _));
+    }
+
     [Fact]
     public void McpStdioProtocol_ListsToolsResourcesAndPrompts()
     {
@@ -268,8 +294,8 @@ public class EndToEndMcpAndCompilerTests
         p.StandardInput.Close();
         p.WaitForExit(10_000);
 
-        Assert.Equal("1.0.0", responses[0].RootElement.GetProperty("result").GetProperty("serverInfo").GetProperty("version").GetString());
-        Assert.True(responses[1].RootElement.GetProperty("result").GetProperty("tools").GetArrayLength() >= 22);
+        Assert.Equal(File.ReadAllText(Path.Combine(RepoRoot, "VERSION")).Trim(), responses[0].RootElement.GetProperty("result").GetProperty("serverInfo").GetProperty("version").GetString());
+        Assert.True(responses[1].RootElement.GetProperty("result").GetProperty("tools").GetArrayLength() >= 27);
         Assert.True(responses[2].RootElement.GetProperty("result").GetProperty("resources").GetArrayLength() >= 3);
         Assert.Contains("MC_MoveAbsolute", responses[3].RootElement.GetProperty("result").GetProperty("contents")[0].GetProperty("text").GetString());
         Assert.True(responses[4].RootElement.GetProperty("result").GetProperty("prompts").GetArrayLength() >= 3);

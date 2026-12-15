@@ -1,7 +1,7 @@
 ---
 name: inovance-autoshop
-description: Zero-GUI headless MCP engineering workflow for Inovance AutoShop PLCs (H5U, Easy500/300, H3U/H2U/H1U, ITU7000) covering hardware, motion axes, MC_*, IEC types, LD/ST/FB/FC/INT, native compilation, and HMI export.
-version: 1.2.0-rc.1
+description: 已打开 AutoShop 工程的后台 ST 编辑与编译，以及 headless MCP engineering workflow for Inovance AutoShop PLCs (H5U, Easy500/300, H3U/H2U/H1U, ITU7000) covering hardware, motion axes, MC_*, IEC types, LD/ST/FB/FC/INT, native compilation, and HMI export.
+version: 1.3.0-rc.2
 author: Open Source Industrial MCP
 license: MIT
 platforms: [windows]
@@ -12,6 +12,15 @@ metadata:
 ---
 
 # Inovance AutoShop v1.0 Headless PLC Engineering Workflow
+
+## 已打开工程的后台编辑与编译（试用）
+
+适用于实测的 Windows 中文 AutoShop V4.12.0.2、离线 H5U 工程目录（含 .hcp）和当前可见的 UTF-8 ST 子程序。用户打开目标程序页即可，可切换到聊天窗口。不要用鼠标、模拟键盘、剪贴板或直接改打开工程的磁盘文件。避免两人同时在同一编辑框打字或改变选区。写入会移动该编辑框的插入点。
+
+1. 调用 autoshop_live_status，核对工程目录、程序名、offline 和 st。多个目标不明确时先问用户。未识别或未离线就停下。
+2. 用 session 调用 autoshop_live_read。核对正文后用 session、revision、唯一原文 before 和新文本 after 调用 autoshop_live_edit。保留原换行。每次替换都用最新版本。冲突时重新读取，禁止盲目重试。
+3. 编辑仅更新界面，原文以明文保存在本机 %LOCALAPPDATA%/AutoShopShared/LiveBackups，注意保密。仅在用户要求编译且允许保存时，用 session 和最新 revision 调用 autoshop_live_compile。全部编译可能保存其他未保存的改动，失败时也可能保存。只向已核验的程序版本发送命令。以两个新编译产物确认结果，已修改的 ST 还要求新的成功诊断，警告请看 IDE 输出。
+4. 本模式不支持梯形图、变量表、切换程序或在线 PLC。不要自动关闭工程、登录、下载或运行。
 
 ## When to Use
 

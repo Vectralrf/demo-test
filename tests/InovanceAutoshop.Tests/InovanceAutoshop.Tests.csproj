@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\InovanceAutoshop.Worker\ProjectReview.cs" Link="Shared\ProjectReview.cs" />
+    <Compile Include="..\..\src\InovanceAutoshop.McpServer\LiveEditor.cs" Link="Shared\LiveEditor.cs" />
     <!-- Include pure managed codec/config/catalog files directly for platform-neutral unit tests -->
     <Compile Include="..\..\src\InovanceAutoshop.Worker\HcpProjectXml.cs" Link="Shared\HcpProjectXml.cs" />
     <Compile Include="..\..\src\InovanceAutoshop.Worker\HcppContainer.cs" Link="Shared\HcppContainer.cs" />

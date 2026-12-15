@@ -137,6 +137,7 @@ public sealed class WorkerClient : IDisposable
         await _lock.WaitAsync(ct);
         try
         {
+            if (action.StartsWith("live_", StringComparison.Ordinal)) return LiveEditor.Run(action, args);
             await EnsureStartedAsync(ct);
 
             var reqObj = new Dictionary<string, object?>

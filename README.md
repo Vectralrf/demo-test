@@ -1,8 +1,24 @@
 # AutoShop MCP Pro · 汇川 PLC 编程助手
 
-**1.2.0-rc.1 · Windows 试用版 · 非汇川官方项目**
+**1.3.0-rc.2 · Windows 试用版 · 非汇川官方项目**
 
-基于 [jkdodin2003/inovance-autoshop-mcp](https://github.com/jkdodin2003/inovance-autoshop-mcp) 的独立增强版。提供 23 个本地 MCP 工具，用于离线工程读写、编译、静态审查与 HMI 变量导出。无需下载知识库即可试用。
+基于 [jkdodin2003/inovance-autoshop-mcp](https://github.com/jkdodin2003/inovance-autoshop-mcp) 的独立增强版。提供 27 个本地 MCP 工具，用于离线工程读写、编译、静态审查与 HMI 变量导出。无需下载知识库即可试用。
+
+## 新功能 · 开着 AutoShop 看 AI 修改 ST
+
+在 AutoShop 打开离线工程副本，切到要改的 ST 程序页。你可以继续在聊天窗口使用鼠标和键盘，AI 会把修改直接写到当前编辑器，不切换窗口，也不用剪贴板。
+
+**第一次先只读试用**，把这句话发给已连接新版 MCP 的助手：
+
+> 请调用 `autoshop_live_status`，告诉我当前工程、程序名和离线状态。确认目标后用 `autoshop_live_read` 读取当前 ST，先不要修改、保存或编译。
+
+**确认是测试副本后**，可以接着说：
+
+> 请用 `autoshop_live_edit` 在刚才的 ST 程序第一行前加一行注释 `// 测试后台编辑`，保留原文并回读核对。不要保存或编译。
+
+需要编译时再要求调用 `autoshop_live_compile`。**全部编译可能保存整个工程，即使编译失败。** 本模式只处理离线工程，不连接或下载到 PLC。
+
+当前实测中文 AutoShop 4.12.0.2、H5U、当前显示的 ST 编辑器。支持识别 USB 和 IPv4 网口的未登录状态。梯形图、变量表和自动切换程序页暂不支持。参见[使用条件、备份和排错](docs/USAGE.md#live)。
 
 ## 把这个仓库交给豆包或其他助手
 
