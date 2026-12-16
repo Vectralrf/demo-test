@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -10,6 +10,43 @@ namespace InovanceAutoshop.Tests;
 
 public class CodecAndConfigUnitTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AxisTable_ReadsExtendedRecordsAndChineseNames(bool utf8)
+    {
+        string dir = Directory.CreateTempSubdirectory("axis-tlv-").FullName;
+        try
+        {
+            Encoding encoding = utf8 ? Encoding.UTF8 : HcppContainer.GbkEncoding;
+            using (var writer = new BinaryWriter(File.Create(Path.Combine(dir, "EtherCat.dat"))))
+            {
+                void Field(uint tag, byte[] value)
+                {
+                    writer.Write(tag);
+                    writer.Write(value.Length);
+                    writer.Write(value);
+                }
+
+                Field(0x70000000, BitConverter.GetBytes(2));
+                for (int i = 0; i < 2; i++)
+                {
+                    Field(0x80000000, BitConverter.GetBytes(0));
+                    Field(0x80000104, BitConverter.GetBytes(i));
+                    Field(0x80000129, encoding.GetBytes($"{(char)('X' + i)}\u8f74"));
+                    Field(0x80000149, BitConverter.GetBytes(20));
+                    Field(0x8000014a, BitConverter.GetBytes(1));
+                    // Payload contains a marker, not a new record.
+                    Field(0x80000201, BitConverter.GetBytes(0x80000000u));
+                }
+            }
+            var axes = HardwareAndMotionConfig.ReadAxesFromProject(dir);
+            Assert.Equal(new[] { "X\u8f74", "Y\u8f74" }, axes.Select(a => a.Name));
+            Assert.Equal(new[] { 0, 1 }, axes.Select(a => a.AxisId));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
     [Fact]
     public void HcpCipher_RoundTrip_PreservesUtf16XmlAndCounters()
     {
@@ -167,6 +204,37 @@ public class CodecAndConfigUnitTests
 
 public class LiveStatusReviewTests
 {
+    [Theory]
+    [InlineData("MAIN.LD", "MAIN", "LD", true)]
+    [InlineData("Main.ld *", "MAIN", "LD", true)]
+    [InlineData("SBR_001_\u8ba1\u6570", "SBR_001_\u8ba1\u6570", "LD", true)]
+    [InlineData("Demo.ST*", "Demo", "ST", true)]
+    [InlineData("Demo.ST", "Demo", "LD", false)]
+    [InlineData("SBR_001_other", "SBR_001", "LD", false)]
+    public void LiveTab_RequiresExactCaptionAndMatchingExtension(string caption, string name, string lang, bool ok)
+    {
+        Assert.Equal(ok, Live.MatchesPage(caption, name, lang));
+        if (ok) Assert.Equal(name, Live.PageName(caption), ignoreCase: true);
+    }
+
+    [Fact]
+    public void LiveTab_LadderNavigationRejectsAmbiguousNames()
+    {
+        string root = Directory.CreateTempSubdirectory("ld-navigation-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "Example.LD"), "");
+            Assert.Equal("LD", Live.PageLanguage(root, "Example"));
+            Assert.Null(Live.PageLanguage(root, Path.Combine(root, "Example")));
+            Assert.Null(Live.PageLanguage(root, "Ex"));
+            File.WriteAllText(Path.Combine(root, "Example.ST"), "");
+            Assert.Null(Live.PageLanguage(root, "Example"));
+            File.WriteAllText(Path.Combine(root, "Other.FB"), "");
+            Assert.Null(Live.PageLanguage(root, "Other"));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
     [Fact]
     public void BackupIsBoundToProjectPouAndBody()
     {
@@ -495,15 +563,17 @@ public class EndToEndMcpAndCompilerTests
             Assert.Equal(0, buildJson.RootElement.GetProperty("errorCount").GetInt32());
             Assert.True(File.Exists(hcppPath));
 
-            // Test variable deletion + HMI export + inspect
+            // Refuse the unsafe H3U native deletion and preserve the archive and symbol.
+            var buildArchive = File.ReadAllBytes(hcppPath);
             var (cDel, outDel, _) = RunCli("autoshop_delete_variables", new { projectPath = hcppPath, names = new[] { "TempSym" } });
-            Assert.Equal(0, cDel);
-            Assert.Contains("TempSym", outDel);
+            Assert.Equal(1, cDel);
+            Assert.Contains("H3U delete_variables is disabled", outDel);
+            Assert.Equal(buildArchive, File.ReadAllBytes(hcppPath));
 
             var (cHmi, outHmi, _) = RunCli("autoshop_export_hmi_tags", new { projectPath = hcppPath, format = "ebpro_csv", plcDeviceName = "H3U_PLC" });
             Assert.Equal(0, cHmi);
             Assert.Contains("StartBtn,H3U_PLC,X,0", outHmi);
-            Assert.DoesNotContain("TempSym", outHmi);
+            Assert.Contains("TempSym", outHmi);
 
             // Recompile after mutation
             var (cComp, outComp, _) = RunCli("autoshop_compile_project", new { projectPath = hcppPath });
@@ -613,7 +683,13 @@ public class EndToEndMcpAndCompilerTests
             Assert.False(comp.GetProperty("ok").GetBoolean());
             Assert.Equal(good, File.ReadAllBytes(projectPath));
             File.WriteAllBytes(projectPath, original);
-            Assert.NotEqual(0, RunCli("autoshop_inspect_project", new { projectPath }).ExitCode);
+            var snapshot = RunCli("autoshop_inspect_project", new { projectPath });
+            Assert.Equal(0, snapshot.ExitCode);
+            using var readBack = JsonDocument.Parse(snapshot.Stdout);
+            Assert.Equal(projectPath, readBack.RootElement.GetProperty("snapshotPath").GetString());
+            var conflict = RunCli("autoshop_compile_project", new { projectPath });
+            Assert.Equal(1, conflict.ExitCode);
+            Assert.Contains("Archive changed externally", conflict.Stdout);
             Assert.Equal(original, File.ReadAllBytes(projectPath));
         }
         finally { Directory.Delete(root, true); }

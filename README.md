@@ -1,8 +1,16 @@
 # AutoShop MCP Pro · 汇川 PLC 编程助手
 
-**1.3.0-rc.13 · Windows 试用版 · 非汇川官方项目**
+**1.3.0-rc.14 · Windows 试用版 · 非汇川官方项目**
 
 基于 [jkdodin2003/inovance-autoshop-mcp](https://github.com/jkdodin2003/inovance-autoshop-mcp) 的独立增强版。提供 39 个本地 MCP 工具，用于离线工程读写、编译、静态审查与 HMI 变量导出。无需下载知识库即可试用。
+
+## rc.14 更新了什么？
+
+- **打开工程看梯形图**。可在已打开的 ST 和独立 LD 程序页之间切换。未打开页的自动打开仍在试验中，梯形图暂不支持实时编辑。
+- **修复离线编译和写入问题**。补注册 ST 机型，减少系统库功能块误报“库函数未导入”。已有 H530 FB／FC 只改正文时默认保留参数和局部变量。
+- **修正地址范围**。按实际位宽计算已有 H530 工程中 D／R 区结构体数组的占用，改进扩展运动轴记录和中文轴名读取。
+
+升级前请查看[更新日志中的参数表兼容说明](CHANGELOG.md)，先用工程副本验证。
 
 ## 改程序时，需要关掉 AutoShop 吗？
 
@@ -16,13 +24,13 @@
 
 | 对象 | 能做什么 | 工具 |
 | --- | --- | --- |
-| 工程和程序页 | 核对工程、离线状态、程序清单和已打开的页。切换已打开的 ST 页 | `live_status` · `live_open` |
+| 工程和程序页 | 核对工程、离线状态、程序清单和已打开的页。切换已打开的 ST 或梯形图（LD）页，梯形图仅支持导航 | `live_status` · `live_open` |
 | ST 正文 | 读取当前可编辑的 MAIN 或 SBR，按唯一原文替换一段或整页，回读校验版本，检查异常断词 | `live_read` · `live_edit` · `live_verify` |
 | 备份和撤销 | 修改前备份，按工程和程序保留最近 100 份有效备份。按步数、时间点或备份文件恢复，恢复前也会备份 | `live_history` · `live_restore` |
 | 全部编译 | 等待新产物，解析本轮 ST 报错和行列。已修改的 ST 缺少成功诊断时不报成功 | `live_compile` |
 
 - **后台编辑不占用鼠标、键盘或剪贴板。** 编辑器内的选区和插入点会移动，写入时请勿同时修改同一页。正文修改不会自动更新其他程序的调用接口。
-- **未打开的 ST 页**默认请手动打开。仅在测试副本中显式传入 `session`、完整程序名和 `allowTreeOpen=true` 才尝试从工程树打开。可能出现提示框，工具只处理严格匹配的已知提示。遇到其他弹窗或超时，请停止并检查。
+- **未打开的 ST 或 LD 页**默认请手动打开。仅在测试副本中显式传入 `session`、完整程序名和 `allowTreeOpen=true` 才尝试从工程树打开。可能出现提示框，工具只处理严格匹配的已知提示。遇到其他弹窗或超时，请停止并检查。
 - **编译可能保存整个工程，即使编译失败。** 未改动的 ST 可能没有新诊断。编译通过不代表逻辑正确或设备运行安全。
 
 ### 🟡 二、先准备，退出 AutoShop 后再应用
@@ -91,7 +99,7 @@
 ## 三步开始
 
 1. 准备 Windows 10/11、已合法安装的 AutoShop、[.NET 8 SDK 和 x86 运行时](https://dotnet.microsoft.com/zh-cn/download/dotnet/8.0)。64 位电脑装 x64 SDK 和 **x86 .NET Runtime 8**。本版实测 AutoShop 4.12.0.2。
-2. 在[发布页](https://github.com/Vectralrf/demo-test/releases/tag/v1.3.0-rc.13)下载以 `-source.zip` 结尾的附件，或在 GitHub 点 **Code → Download ZIP**，完整解压到可写目录。核对来源和脚本后双击 **Install.cmd**。未找到 AutoShop 或脚本受限时看[安装指南](docs/INSTALL.md)。默认安装到当前用户目录，生成配置片段，不改其他客户端。
+2. 在[发布页](https://github.com/Vectralrf/demo-test/releases/tag/v1.3.0-rc.14)下载以 `-source.zip` 结尾的附件，或在 GitHub 点 **Code → Download ZIP**，完整解压到可写目录。核对来源和脚本后双击 **Install.cmd**。未找到 AutoShop 或脚本受限时看[安装指南](docs/INSTALL.md)。默认安装到当前用户目录，生成配置片段，不改其他客户端。
 3. 按[客户端配置](docs/INSTALL.md#clients)连接或使用 CLI。首次试用仅运行下面的检查，不打开生产工程。
 
 > 请实际调用 autoshop_doctor 报告版本，再调用 autoshop_review_project 审查草稿，参数为 {"pous":[{"name":"MAIN","il":"LD X0\nOUT Y0\nLD X1\nOUT Y00"}]}。不写入工程。预期看到 MULTI_WRITE，请告诉我冲突位置。

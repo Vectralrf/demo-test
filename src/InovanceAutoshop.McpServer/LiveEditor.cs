@@ -60,10 +60,10 @@ internal static class LiveEditor
                     @"^AutoShop V4\.12\.0\.2\s+([A-Za-z]:\\.+) - \[([^\\/:*?""<>|]+?)\s*\*?\]$");
                 if (!match.Success)
                     match = System.Text.RegularExpressions.Regex.Match(title,
-                        @"^AutoShop V4\.12\.0\.2\s+([A-Za-z]:\\.+) - ([^\\/:*?""<>|]+?)\.ST\s*\*?$",
+                        @"^AutoShop V4\.12\.0\.2\s+([A-Za-z]:\\.+) - ([^\\/:*?""<>|]+?)\.(?:ST|LD)\s*\*?$",
                         System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 if (!match.Success) continue;
-                string project = match.Groups[1].Value, pou = match.Groups[2].Value.Trim();
+                string project = match.Groups[1].Value, pou = PageName(match.Groups[2].Value);
                 if (!Directory.Exists(project) || !Directory.EnumerateFiles(project, "*.hcp").Any()) continue;
                 var controls = Children(root);
                 bool offline = IsWindowEnabled(root)
@@ -71,7 +71,7 @@ internal static class LiveEditor
                     && controls.Any(h => GetDlgCtrlID(h) == 9302 && Caption(h) == "未连接");
                 var editors = controls.Where(h => Class(h) == "Scintilla" && IsWindowUnicode(h)
                     && IsWindowEnabled(h) && InTab(h, root, pou)).ToArray();
-                var editor = editors.Length == 1 && File.Exists(Path.Combine(project, pou + ".ST")) ? editors[0] : 0;
+                var editor = editors.Length == 1 && PageLanguage(project, pou) == "ST" ? editors[0] : 0;
                 yield return new(p.MainModule!.FileName, root, editor, project, pou, Hash($"{p.Id}|{p.StartTime.Ticks}|{root}|{editor}|{project}|{pou}"), offline);
             }
         }
@@ -87,10 +87,31 @@ internal static class LiveEditor
             && ip.ToString() == address;
     }
 
-    static string TabName(nint h)
+    internal static string PageName(string caption)
     {
-        string name = Caption(h).TrimEnd(' ', '*');
-        return name.EndsWith(".ST", StringComparison.OrdinalIgnoreCase) ? name[..^3] : name;
+        string name = caption.Trim().TrimEnd(' ', '*');
+        return name.EndsWith(".ST", StringComparison.OrdinalIgnoreCase) ||
+            name.EndsWith(".LD", StringComparison.OrdinalIgnoreCase) ? name[..^3] : name;
+    }
+
+    static string TabName(nint h) => PageName(Caption(h));
+
+    // Only unambiguous standalone ST/LD pages are navigable. An FB/FC
+    // with the same caption must not be mistaken for a program.
+    internal static string? PageLanguage(string project, string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name is "." or ".." ||
+            name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            name.Contains('/') || name.Contains('\\') || name.Contains(':')) return null;
+        var matches = PouExts.Where(ext => File.Exists(Path.Combine(project, name + ext))).ToArray();
+        return matches.Length == 1 && matches[0] is ".ST" or ".LD" ? matches[0][1..] : null;
+    }
+
+    internal static bool MatchesPage(string caption, string pou, string language)
+    {
+        string label = caption.Trim().TrimEnd(' ', '*');
+        return label.Equals(pou, StringComparison.OrdinalIgnoreCase) ||
+            label.Equals(pou + "." + language, StringComparison.OrdinalIgnoreCase);
     }
 
     static bool InTab(nint h, nint root, string pou)
@@ -216,11 +237,10 @@ internal static class LiveEditor
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    static List<string> OpenTree(Target t, string want)
+    static List<string> OpenTree(Target t, string want, string language)
     {
-        if (!ProjectPous(t.Project).Contains(want, StringComparer.OrdinalIgnoreCase)
-            || !File.Exists(Path.Combine(t.Project, want + ".ST")))
-            throw new IOException("需要完整、唯一的 ST 程序名");
+        if (PageLanguage(t.Project, want) != language)
+            throw new IOException("目标程序已变化，请重新查询 live_status。");
         var tree = Children(t.Root).Single(h => GetDlgCtrlID(h) == 2 && Class(h) == "SysTreeView32");
         var iid = typeof(AccessibleTree).GUID;
         Marshal.ThrowExceptionForHR(AccessibleObjectFromWindow(tree, 0xfffffffc, ref iid, out var acc));
@@ -237,7 +257,7 @@ internal static class LiveEditor
                 if (--count < 0) throw new IOException("工程树正在变化");
                 var id = Send(tree, 0x112b, item);
                 if (id <= 0) throw new IOException("无法确认树节点");
-                if (string.Equals(acc[id], want, StringComparison.OrdinalIgnoreCase))
+                if (MatchesPage(acc[id] ?? "", want, language))
                 {
                     if (match != 0) throw new IOException("工程树存在多个同名节点");
                     match = item;
@@ -248,7 +268,7 @@ internal static class LiveEditor
             if (count != 0 || match == 0 || !Windows().Contains(t)) throw new IOException("未能唯一定位目标程序");
             Send(tree, 0x1114, 0, match);
             Send(tree, 0x110b, 9, match);
-            if (Send(tree, 0x110a, 9) != match || !string.Equals(acc[Send(tree, 0x112b, match)], want, StringComparison.OrdinalIgnoreCase)
+            if (Send(tree, 0x110a, 9) != match || !MatchesPage(acc[Send(tree, 0x112b, match)] ?? "", want, language)
                 || !Windows().Contains(t)) throw new IOException("工程树选区变化");
             acc.accLocation(out var x, out var y, out var width, out var height, Send(tree, 0x112b, match));
             var center = new Point { X = x + width / 2, Y = y + height / 2 };
@@ -370,6 +390,8 @@ internal static class LiveEditor
     {
         var t = Windows().SingleOrDefault(x => x.Session == session) ?? throw new IOException("活动工程或程序已变化，请重新查询");
         if (!t.Offline) throw new IOException("仅支持未登录且未连接的离线工程，请检查状态或对话框");
+        if (PageLanguage(t.Project, t.Pou) == "LD")
+            throw new IOException("当前为梯形图页，仅支持打开和切换。请先切回 ST 程序页再使用 ST 工具。");
         if (t.Editor == 0 || Send(t.Editor, 2137) != 65001 || Send(t.Editor, 2140) != 0)
             throw new IOException("请在 AutoShop 中显示可编辑的 UTF-8 ST 子程序");
         return t;
@@ -507,6 +529,9 @@ internal static class LiveEditor
                         session = t.Session,
                         offline = t.Offline,
                         st = t.Editor != 0,
+                        language = PageLanguage(t.Project, t.Pou),
+                        ladderPous = ProjectPous(t.Project)
+                            .Where(n => PageLanguage(t.Project, n) == "LD").ToArray(),
                         pous = ProjectPous(t.Project),
                         openTabs = OpenTabs(t.Root)
                     }).ToArray()
@@ -527,14 +552,20 @@ internal static class LiveEditor
                     else if (all.Count != 1) throw new IOException(all.Count == 0 ? "未找到已打开的离线 AutoShop 工程" : "存在多个 AutoShop 窗口，请提供 session");
                     var cur = all[0];
                     if (!cur.Offline) throw new IOException("仅支持未登录且未连接的离线工程，请检查状态或对话框");
+                    var request = want;
+                    want = PageName(request);
+                    var language = PageLanguage(cur.Project, want);
+                    if (language == null || !MatchesPage(request, want, language) || request.Contains('*'))
+                        throw new IOException("请提供 live_status 中完整、唯一的 ST 或 LD 程序名，扩展名须与工程一致。");
                     var mdi = Children(cur.Root).FirstOrDefault(h => Class(h).Equals("MDIClient", StringComparison.OrdinalIgnoreCase));
                     if (mdi == 0) throw new IOException("未找到 AutoShop 编辑区容器");
                     nint target = 0;
-                    var open = OpenTabs(cur.Root);
                     foreach (var h in Children(cur.Root))
                     {
                         if (!Class(GetParent(h)).Equals("MDIClient", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (TabName(h).Equals(want, StringComparison.OrdinalIgnoreCase)) { target = h; break; }
+                        if (!MatchesPage(Caption(h), want, language)) continue;
+                        if (target != 0) throw new IOException("检测到同名程序页，已停止切换。");
+                        target = h;
                     }
                     var foregroundBeforeOpen = GetForegroundWindow();
                     var dismissedDialogs = new List<string>();
@@ -542,9 +573,15 @@ internal static class LiveEditor
                     {
                         if (!args.TryGetProperty("allowTreeOpen", out var opt) || opt.ValueKind != JsonValueKind.True || string.IsNullOrEmpty(session))
                             throw new IOException("目标页尚未打开。试验性工程树打开需明确提供 session 和 allowTreeOpen=true，可能触发 IDE 弹窗");
-                        dismissedDialogs = OpenTree(cur, want);
+                        dismissedDialogs = OpenTree(cur, want, language);
                     }
-                    else Send(mdi, 0x0222, target, 0);
+                    else
+                    {
+                        if (!Windows().Contains(cur) || GetParent(target) != mdi ||
+                            !MatchesPage(Caption(target), want, language))
+                            throw new IOException("活动窗口已变化，请重新查询 live_status。");
+                        Send(mdi, 0x0222, target, 0);
+                    }
                     for (int i = 0; i < 25; i++)
                     {
                         Thread.Sleep(100);
@@ -556,7 +593,11 @@ internal static class LiveEditor
                         var now = Windows().SingleOrDefault(x => x.Root == cur.Root && x.Project == cur.Project && x.Pou.Equals(want, StringComparison.OrdinalIgnoreCase));
                         if (now == null) continue;
                         if (!now.Offline) throw new IOException("仅支持未登录且未连接的离线工程，请检查状态或对话框");
-                        if (now.Editor == 0) throw new IOException($"已切换到 {now.Pou}，但它不是可编辑的 UTF-8 ST 子程序（仅支持 ST）");
+                        var active = (nint)Send(mdi, 0x0229); // WM_MDIGETACTIVE
+                        if (active == 0 || (target != 0 && target != active) || GetParent(active) != mdi ||
+                            !MatchesPage(Caption(active), want, language) || PageLanguage(now.Project, now.Pou) != language)
+                            continue;
+                        if (language == "ST" && now.Editor == 0) continue;
                         return Result(new
                         {
                             ok = true,
@@ -564,7 +605,10 @@ internal static class LiveEditor
                             pou = now.Pou,
                             session = now.Session,
                             offline = now.Offline,
-                            st = true,
+                            st = now.Editor != 0,
+                            language,
+                            navigationOnly = language == "LD",
+                            openedFromTree = target == 0,
                             openTabs = OpenTabs(now.Root),
                             dismissedDialogs,
                             foregroundUnchanged = GetForegroundWindow() == foregroundBeforeOpen

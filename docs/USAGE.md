@@ -7,8 +7,8 @@
 
 | 工具 | 输入与行为 |
 | --- | --- |
-| `autoshop_live_status` | 无参数。逐个核对工程目录、当前程序和 `session`。要求 `offline=true` 且 `st=true`。 |
-| `autoshop_live_open` | 传完整程序名和当前 session，切换后使用返回的新 session。未打开的 ST 页仅在测试副本上显式传 allowTreeOpen=true 试用，工具向工程树发送定向双击消息。若弹窗或超时，请停止并人工检查。 |
+| `autoshop_live_status` | 无参数。逐个核对工程目录、当前程序和 `session`。切换页面要求 `offline=true`。`ladderPous` 列出可定位的独立梯形图程序。编辑 ST 还要求 `st=true`。 |
+| `autoshop_live_open` | 传完整程序名和当前 session，切换后使用返回的新 session。支持 ST 和 LD，可带 `.LD` 后缀。返回 `language=LD`、`navigationOnly=true` 表示已定位梯形图页，不能调用 ST 编辑工具。未打开的 ST 或 LD 页仅在测试副本上显式传 `allowTreeOpen=true` 试用，工具向工程树发送定向双击消息。若弹窗或超时，请停止并人工检查。 |
 | `autoshop_live_verify` | 传 session 和可选的 expectedRevision，检查 matchesExpected 和 suspicious。 |
 | `autoshop_live_history` | 查看当前程序的备份记录，最多保留 100 份。 |
 | `autoshop_live_restore` | 传 session、当前 revision 和 backup、stepsBack、atTime 三者之一。仅恢复同工程同程序的 rc.4 新格式非空备份，恢复前自动备份当前正文。旧版备份仅供人工核对。 |

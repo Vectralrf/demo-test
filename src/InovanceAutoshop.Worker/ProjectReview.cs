@@ -39,7 +39,7 @@ public sealed class ProjectReview
         return Regex.Replace(a, @"^([XYMDRSTC])0+(?=\d+$)", "$1");
     }
 
-    void Variable(JsonElement v)
+    void Variable(JsonElement v, bool inspected)
     {
         string n = Name(v), a = Text(v, "softElem");
         if (a.Length == 0) a = Text(v, "address");
@@ -66,14 +66,27 @@ public sealed class ProjectReview
             "LREAL" or "LINT" or "ULINT" or "LWORD" => 4,
             _ => 1
         } : 1;
-        if (area is "D" or "R" && scalar is not ("" or "INT" or "UINT" or "WORD" or "REAL" or "DINT" or "DWORD" or "UDINT" or "TIME" or "LREAL" or "LINT" or "ULINT" or "LWORD"))
-            Warn("WIDTH", n, "未确认此类型的寄存器宽度，仅检查起始单元。");
-        long end = checked(start + count * width - 1);
+        bool known = true;
+        long units = checked(count * width);
+        if (area is "D" or "R")
+        {
+            // Native type length already includes every dimension and element padding.
+            if (inspected && v.TryGetProperty("storageBits", out var bits) &&
+                bits.ValueKind == JsonValueKind.Number && bits.TryGetInt32(out int size) && size > 0)
+                units = (size + 15L) / 16;
+            else if (scalar is not ("" or "INT" or "UINT" or "WORD" or "REAL" or "DINT" or "DWORD" or "UDINT" or "TIME" or "LREAL" or "LINT" or "ULINT" or "LWORD"))
+            {
+                known = false;
+                units = 1;
+                Warn("WIDTH", n, "\u672a\u786e\u8ba4\u5bc4\u5b58\u5668\u5bbd\u5ea6\uff0c\u4ec5\u68c0\u67e5\u8d77\u59cb\u5355\u5143\u3002");
+            }
+        }
+        long end = checked(start + units - 1);
         if (end < start) { Error("ARRAY_SIZE", n, "数组长度无效。"); return; }
         foreach (var other in spans.Where(x => x.area == area && x.start <= end && start <= x.end))
             Warn("OVERLAP", n, $"{a} 与 {other.name} 占用范围重叠，请核对是否有意共用。");
         spans.Add((area, start, end, n));
-        addressMap.Add(new { name = n, address = a, last = area + Convert.ToString(end, area is "X" or "Y" ? 8 : 10), dataType = type, comment = Text(v, "comment") });
+        addressMap.Add(new { name = n, address = a, last = known ? area + Convert.ToString(end, area is "X" or "Y" ? 8 : 10) : null, dataType = type, comment = Text(v, "comment") });
     }
 
     void Source(string pou, string at, string src, bool st)
@@ -130,6 +143,7 @@ public sealed class ProjectReview
     {
         var r = new ProjectReview();
         var vars = Vars(spec).ToList();
+        int draftCount = vars.Count;
         var pous = Items(spec, "pous").ToList();
         if (spec.TryGetProperty("il", out _) || spec.TryGetProperty("networks", out _) || spec.TryGetProperty("code", out _)) pous.Add(spec);
         if (existing.ValueKind == JsonValueKind.Object)
@@ -139,7 +153,7 @@ public sealed class ProjectReview
             vars.AddRange(Vars(existing).Where(v => !vn.Contains(Name(v))));
             pous.AddRange(Items(existing, "pous").Where(p => !pn.Contains(Name(p))));
         }
-        foreach (var v in vars) r.Variable(v);
+        for (int i = 0; i < vars.Count; i++) r.Variable(vars[i], inspected: i >= draftCount);
         foreach (var p in pous) r.Pou(p);
         if (pous.Count > 0)
             foreach (var pair in r.aliases)

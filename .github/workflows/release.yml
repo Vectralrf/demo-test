@@ -39,6 +39,16 @@ jobs:
           mkdir -p dist
           git archive --format=zip --prefix=AutoShop-MCP-Pro/ -o "dist/autoshop-mcp-pro-${{ steps.tag.outputs.name }}-source.zip" HEAD
 
+      - name: Read release notes from changelog
+        id: notes
+        shell: bash
+        run: |
+          awk '/^## / { if (++n == 2) exit } n == 1 { print }' CHANGELOG.md > dist/notes.md
+          grep -Fq "## $(tr -d '\r\n' < VERSION) " dist/notes.md
+          echo 'body<<END_RELEASE_NOTES' >> "$GITHUB_OUTPUT"
+          cat dist/notes.md >> "$GITHUB_OUTPUT"
+          echo 'END_RELEASE_NOTES' >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -48,11 +58,13 @@ jobs:
           generate_release_notes: true
           files: dist/*.zip
           body: |
+            ${{ steps.notes.outputs.body }}
+
             ## Windows 试用版 · 39 个本地工程工具
 
             | AutoShop 状态 | 可以做什么 |
             | --- | --- |
-            | 保持打开、PLC 离线 | 编辑 ST、切换标签、校验、回退、编译。未打开的 ST 页仅支持试验性打开。 |
+            | 保持打开、PLC 离线 | 编辑 ST、切换标签、校验、回退、编译。未打开的 ST／独立 LD 页仅支持试验性打开。 |
             | 先准备计划，退出后应用 | 修改已有结构体、变量和实例、新增轴。旧计划需要重新生成。 |
             | 离线处理工程文件 | 梯形图 IL、FB／FC、硬件配置、工程打包与变量导出。 |
             | 暂不支持 | 在线 PLC 操作、实时梯形图编辑、真实从站增删与 PDO／IO 分配。从站功能仅做内存预览。 |

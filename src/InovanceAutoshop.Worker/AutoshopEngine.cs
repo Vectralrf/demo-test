@@ -1086,7 +1086,7 @@ public sealed unsafe partial class AutoshopEngine
             if (!isH530)
                 throw new InvalidOperationException($"Ladder {pouKind} blocks are only supported on H530-architecture PLCs (H5U / Easy500 / Easy300 / ITU7000).");
             JsonElement? paramArr = args.TryGetProperty("parameters", out var pA) ? pA : (args.TryGetProperty("variables", out var vA) ? vA : null);
-            return UpsertH530FunctionOrFbCore(ws, doc, stem, pouKind, language: "LD", stCode: null, ladderIl: combinedIl, parametersArr: paramArr);
+            return UpsertH530FunctionOrFbCore(ws, doc, stem, pouKind, language: "LD", stCode: null, ladderIl: combinedIl, parametersArr: paramArr, allowReplaceParameters: GetBool(args, "replaceParameters", defaultValue: false));
         }
 
         bool isMain = pouKind == "MAIN" || stem.Equals("MAIN", StringComparison.OrdinalIgnoreCase);
@@ -1274,7 +1274,7 @@ public sealed unsafe partial class AutoshopEngine
         if (pouKind is "FB" or "FC")
         {
             JsonElement? paramArr = args.TryGetProperty("parameters", out var pA) ? pA : (args.TryGetProperty("variables", out var vA) ? vA : null);
-            return UpsertH530FunctionOrFbCore(ws, doc, stem, pouKind, language: "ST", stCode: code, ladderIl: null, parametersArr: paramArr);
+            return UpsertH530FunctionOrFbCore(ws, doc, stem, pouKind, language: "ST", stCode: code, ladderIl: null, parametersArr: paramArr, allowReplaceParameters: GetBool(args, "replaceParameters", defaultValue: false));
         }
 
         using var session = OpenProjectSession(ws, doc, isH530: true);
@@ -1376,6 +1376,7 @@ public sealed unsafe partial class AutoshopEngine
         XDocument doc = HcpProjectXml.LoadHcp(ws.HcpPath);
         bool isH530 = HcpProjectXml.IsH530Document(doc);
 
+        if (isH530) RegisterStModelSeries(doc.Root?.Element("GCMModal")?.Value.Trim());
         using var session = OpenProjectSession(ws, doc, isH530);
         Directory.CreateDirectory(Path.Combine(ws.ProjectDir, "Compile"));
         Directory.SetCurrentDirectory(ws.ProjectDir);
@@ -1697,6 +1698,7 @@ public sealed unsafe partial class AutoshopEngine
                 pouKind = kind,
                 code,
                 parameters,
+                replaceParameters = GetBool(pou, "replaceParameters", false),
                 interruptEvent,
                 eventId,
                 timerMs,
@@ -1714,6 +1716,7 @@ public sealed unsafe partial class AutoshopEngine
                 pouKind = kind,
                 il,
                 parameters,
+                replaceParameters = GetBool(pou, "replaceParameters", false),
                 interruptEvent,
                 eventId,
                 timerMs,
@@ -2130,6 +2133,9 @@ public sealed unsafe partial class AutoshopEngine
     private object ReadH530GlobalVariables(XDocument doc)
     {
         var globals = new List<object>();
+        var getBits = (delegate* unmanaged[Cdecl]<IntPtr, uint>)GetProcAddress(_hIm,
+            "?GetDataTypeBitLen@IH530SysResMgr@@SAIV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z");
+        var bitLengths = new Dictionary<string, int?>(StringComparer.OrdinalIgnoreCase);
         var tableNames = GetAllH530VarTableNames(doc);
         foreach (string tblName in tableNames)
         {
@@ -2142,11 +2148,19 @@ public sealed unsafe partial class AutoshopEngine
                 IntPtr pVi = ((delegate* unmanaged[Thiscall]<IntPtr, int, IntPtr>)GetVSlot(pInfoData, 2))(pInfoData, i);
                 if (pVi == IntPtr.Zero) continue;
                 int attr = ((delegate* unmanaged[Thiscall]<IntPtr, int>)GetVSlot(pVi, 9))(pVi);
+                string type = CallVarInfoStrGetter(pVi, 19);
+                if (!bitLengths.TryGetValue(type, out int? storageBits))
+                {
+                    uint size = getBits == null || string.IsNullOrWhiteSpace(type) ? 0 : getBits(MakeByValCStringW(type));
+                    storageBits = size is > 0 and <= int.MaxValue ? (int)size : null;
+                    bitLengths[type] = storageBits;
+                }
                 globals.Add(new
                 {
                     tableName = tblName,
                     name = CallVarInfoStrGetter(pVi, 1),
-                    dataType = CallVarInfoStrGetter(pVi, 19),
+                    dataType = type,
+                    storageBits,
                     softElem = CallVarInfoStrGetter(pVi, 13),
                     retain = attr == 2,
                     initValue = CallVarInfoStrGetter(pVi, 5),

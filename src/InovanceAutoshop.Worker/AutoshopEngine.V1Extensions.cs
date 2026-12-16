@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -244,6 +244,10 @@ public sealed unsafe partial class AutoshopEngine
         ProjectWorkspaceContext ws = HcppContainer.ResolveWorkspace(projectPath, isCreate: false, packHcppOverride: packOverride);
         XDocument doc = HcpProjectXml.LoadHcp(ws.HcpPath);
         bool isH530 = HcpProjectXml.IsH530Document(doc);
+
+        if (!isH530 && new[] { "GCMModal", "HardwareFile" }.Any(field =>
+            doc.Root?.Element(field)?.Value.Trim().StartsWith("H3U", StringComparison.OrdinalIgnoreCase) == true))
+            throw new NotSupportedException("H3U delete_variables is disabled because the native operation can crash AutoShop Worker.");
 
         using var session = OpenProjectSession(ws, doc, isH530);
         var deleted = new List<string>();
@@ -679,6 +683,69 @@ public sealed unsafe partial class AutoshopEngine
                 structCache[rec.Caption] = fields;
             }
 
+            int? TypeBits(string dt, HashSet<string> visiting, int depth)
+            {
+                if (depth > 8) return null;
+                string t = dt.Trim();
+                string u = t.ToUpperInvariant();
+                if (u.Length == 0) return null;
+                if (u == "STRING")
+                    return 32 * 8;
+                var sm = System.Text.RegularExpressions.Regex.Match(u, @"^STRING\s*[<\[](\d+)[>\]]$");
+                if (sm.Success)
+                    return int.Parse(sm.Groups[1].Value) * 8;
+                var am = System.Text.RegularExpressions.Regex.Match(u, @"^ARRAY\[(.+)\]\s+OF\s+(.+)$");
+                if (am.Success)
+                {
+                    long count = 1;
+                    foreach (string dim in am.Groups[1].Value.Split(','))
+                    {
+                        var dm = System.Text.RegularExpressions.Regex.Match(dim.Trim(), @"^(-?\d+)\.\.(-?\d+)$");
+                        if (!dm.Success) return null;
+                        long lo = long.Parse(dm.Groups[1].Value), hi = long.Parse(dm.Groups[2].Value);
+                        if (hi < lo) return null;
+                        count *= (hi - lo + 1);
+                        if (count > 1_000_000) return null;
+                    }
+                    int? baseBits = TypeBits(am.Groups[2].Value.Trim(), visiting, depth + 1);
+                    return baseBits is int bb ? (int?)(bb * count) : null;
+                }
+                var nm = System.Text.RegularExpressions.Regex.Match(t, @"^([A-Za-z_][A-Za-z0-9_<>]*)\[(\d+)\]$");
+                if (nm.Success)
+                {
+                    int n = int.Parse(nm.Groups[2].Value);
+                    if (n < 0 || n > 1_000_000) return null;
+                    string baseType = nm.Groups[1].Value;
+                    if (baseType.Equals("STRING", StringComparison.OrdinalIgnoreCase))
+                        return n * 8;
+                    int? baseBits = TypeBits(baseType, visiting, depth + 1);
+                    return baseBits is int bb ? (int?)(bb * n) : null;
+                }
+                switch (u)
+                {
+                    case "BOOL": case "BIT": return 1;
+                    case "BYTE": case "SINT": case "USINT": return 16;
+                    case "INT": case "UINT": case "WORD": return 16;
+                    case "DINT": case "UDINT": case "DWORD": case "REAL": case "TIME": return 32;
+                    case "LINT": case "ULINT": case "LWORD": case "LREAL": return 64;
+                }
+                if (structCache.TryGetValue(t, out var fields2) && fields2.Count > 0)
+                {
+                    string key = u;
+                    if (!visiting.Add(key)) return null;
+                    long total = 0;
+                    foreach (var f in fields2)
+                    {
+                        int? fb = TypeBits(f.DataType, visiting, depth + 1);
+                        if (!fb.HasValue) { visiting.Remove(key); return null; }
+                        total += fb.Value;
+                    }
+                    visiting.Remove(key);
+                    return total <= int.MaxValue ? (int?)total : null;
+                }
+                return null;
+            }
+
             foreach (string tblName in GetAllH530VarTableNames(doc))
             {
                 IntPtr pGvt = _fnLoadVarTbl(MakeByValCStringW(tblName));
@@ -699,12 +766,21 @@ public sealed unsafe partial class AutoshopEngine
                     if (structCache.TryGetValue(dataType, out var members) && members.Count > 0)
                     {
                         int bitOffset = 0;
+                        bool offsetKnown = true;
                         foreach (var (mName, mType, mComm) in members)
                         {
-                            string memberElem = !string.IsNullOrEmpty(softElem)
-                                ? InstructionAndHmiCatalog.AdvanceSoftElemAddress(softElem, bitOffset)
-                                : "";
-                            var (mbType, mbAddr) = InstructionAndHmiCatalog.ComputeInovanceModbusMapping(memberElem, isH530: true);
+                            string memberElem = "";
+                            string mbType = "", mbAddr = "";
+                            if (offsetKnown)
+                            {
+                                if (!string.IsNullOrEmpty(softElem))
+                                {
+                                    memberElem = InstructionAndHmiCatalog.AdvanceSoftElemAddress(softElem, bitOffset);
+                                    if (string.IsNullOrEmpty(memberElem)) offsetKnown = false;
+                                }
+                                if (offsetKnown)
+                                    (mbType, mbAddr) = InstructionAndHmiCatalog.ComputeInovanceModbusMapping(memberElem, isH530: true);
+                            }
                             rawTags.Add(new ExportedHmiTag(
                                 tblName,
                                 $"{name}.{mName}",
@@ -715,7 +791,12 @@ public sealed unsafe partial class AutoshopEngine
                                 attr == 2,
                                 "",
                                 string.IsNullOrEmpty(mComm) ? comment : $"{comment} - {mComm}".Trim(' ', '-')));
-                            bitOffset += InstructionAndHmiCatalog.EstimatePrimitiveBitLength(mType);
+                            if (offsetKnown)
+                            {
+                                int? bits = TypeBits(mType, new HashSet<string>(StringComparer.OrdinalIgnoreCase), 0);
+                                if (!bits.HasValue) offsetKnown = false;   // unknown occupied size: later addresses must not be guessed
+                                else bitOffset += bits.Value;
+                            }
                         }
                     }
                     else
@@ -811,7 +892,8 @@ public sealed unsafe partial class AutoshopEngine
         string language,  // "ST" or "LD"
         string? stCode,
         string? ladderIl,
-        JsonElement? parametersArr)
+        JsonElement? parametersArr,
+        bool allowReplaceParameters = false)
     {
         bool isFc = pouKind.Equals("FC", StringComparison.OrdinalIgnoreCase);
         bool isLd = language.Equals("LD", StringComparison.OrdinalIgnoreCase);
@@ -831,12 +913,27 @@ public sealed unsafe partial class AutoshopEngine
         // EditType: 0 = LD (Ladder), 1 = ST (Structured Text)
         ((delegate* unmanaged[Thiscall]<IntPtr, int, void>)GetVSlot(pInner, 38))(pInner, isLd ? 0 : 1);
 
-        ClearUdMembers(pUd);
+        string ext = isFc ? ".FC" : ".FB";
+        string fileName = stem + ext;
+        string fullPath = Path.Combine(ws.ProjectDir, fileName);
+        bool exists = File.Exists(fullPath);
+        bool hasParamsArr = parametersArr.HasValue && parametersArr.Value.ValueKind == JsonValueKind.Array;
+        int existingParamCount = 0;
+        if (exists && pUd != IntPtr.Zero)
+        {
+            IntPtr pInfoOld = pUd + 0x34;
+            existingParamCount = ((delegate* unmanaged[Thiscall]<IntPtr, int>)GetVSlot(pInfoOld, 1))(pInfoOld);
+        }
 
         int idx = 0;
-        if (parametersArr.HasValue && parametersArr.Value.ValueKind == JsonValueKind.Array)
+        bool parametersPreserved = false;
+        if (hasParamsArr)
         {
-            foreach (JsonElement p in parametersArr.Value.EnumerateArray())
+            if (exists && !allowReplaceParameters)
+                throw new IOException($"现有 {pouKind} '{stem}' 的参数/局部变量表默认保留；如确需按 parameters 重建，请显式传 replaceParameters=true");
+            ClearUdMembers(pUd);
+            var pArrSafe = parametersArr.GetValueOrDefault();
+            foreach (JsonElement p in pArrSafe.EnumerateArray())
             {
                 string pName = RequireStr(p, "name");
                 string pType = NormalizeInovanceDataType(GetStr(p, "dataType") ?? "BOOL");
@@ -852,6 +949,16 @@ public sealed unsafe partial class AutoshopEngine
                 string comment = GetStr(p, "comment") ?? "";
                 AddUdMember(pUd, idx++, pName, pType, fbVarKind, initVal, comment);
             }
+        }
+        else if (exists)
+        {
+            // Preserve existing parameter/local table and internal variables untouched.
+            parametersPreserved = true;
+            idx = existingParamCount;
+        }
+        else
+        {
+            ClearUdMembers(pUd);
         }
 
         string? decompiledIl = null;
@@ -894,9 +1001,6 @@ public sealed unsafe partial class AutoshopEngine
             TextDataSetText(pTxt, NormalizeCrLf(stCode ?? ""));
         }
 
-        string ext = isFc ? ".FC" : ".FB";
-        string fileName = stem + ext;
-        string fullPath = Path.Combine(ws.ProjectDir, fileName);
         if (!BaseDataSave(pUd, fullPath))
             throw new InvalidOperationException($"Failed to save {pouKind} file '{fullPath}'.");
 
@@ -924,6 +1028,7 @@ public sealed unsafe partial class AutoshopEngine
             filePath = fullPath,
             sizeBytes = new FileInfo(fullPath).Length,
             parameterCount = idx,
+            parametersPreserved,
             decompiledIl,
             hcpPath = ws.HcpPath,
             hcppPath = packed?.HcppPath

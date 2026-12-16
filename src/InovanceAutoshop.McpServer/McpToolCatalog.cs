@@ -89,15 +89,15 @@ public static class McpToolCatalog
     {
         return new List<McpToolDefinition>
         {
-            new("autoshop_live_status","live_status","列出打开的 AutoShop 项目、活动程序和 ST 程序清单（含已打开的程序页）。",Schema(new JsonObject(),Array.Empty<string>())),
+            new("autoshop_live_status","live_status","列出打开的 AutoShop 项目、活动程序、语言、已打开的页和梯形图清单 ladderPous。",Schema(new JsonObject(),Array.Empty<string>())),
             new("autoshop_live_read","live_read","读取已显示的 ST 编辑器正文及版本，并返回可疑断词/控制字符检查。",LiveSchema(false)),
             new("autoshop_live_edit","live_edit","按版本和唯一原文替换当前 ST 编辑器中的文本，不保存或下载。支持 matchMode='trimTrailingWhitespace' 容错行尾空白。",LiveSchema(true)),
             new("autoshop_live_compile","live_compile","通过已打开的离线 AutoShop 请求全部编译并等待结果，返回 120 秒内采集到的 .rst 诊断（含失败单元与行号）及产物状态。",LiveSchema(false,true)),
-            new("autoshop_live_open","live_open","在已打开的 AutoShop 窗口中切换到已打开的程序页（MDI 标签），返回新 session；未打开的 ST 页可显式启用试验性工程树打开，会自动关闭已知的“试图执行的操作不受支持。”提示，其他对话框原样保留并报错。",Schema(new JsonObject
+            new("autoshop_live_open","live_open","在已打开的 AutoShop 窗口中切换到已打开的程序页（MDI 标签），返回新 session；支持 ST 和 LD，梯形图仅导航，不支持实时写入。未打开页可显式启用试验性工程树打开，会自动关闭已知的“试图执行的操作不受支持。”提示，其他对话框原样保留并报错。",Schema(new JsonObject
             {
                 ["session"] = Prop("string", "可选：live_status 返回的窗口标识；只有一个窗口时可省略"),
-                ["allowTreeOpen"] = Prop("boolean", "默认 false。仅经明确请求，配合 session 在工程树定位并打开未打开的 ST 页；仅自动关闭已知良性提示"),
-                ["pou"] = Prop("string", "完整程序名（如 SBR_001_Demo）")
+                ["allowTreeOpen"] = Prop("boolean", "默认 false。仅经明确请求，配合 session 在工程树定位并打开未打开的 ST 或 LD 页；仅自动关闭已知良性提示"),
+                ["pou"] = Prop("string", "完整程序名（如 SBR_001_Demo 或 SBR_002_Test.LD）")
             }, new[] { "pou" })),
             new("autoshop_live_verify","live_verify","回读当前 ST 编辑器正文，返回 revision/modified，可选核对 expectedRevision，并扫描被 Tab/控制符拆开的关键字等可疑损坏。",Schema(new JsonObject
             {
@@ -441,7 +441,7 @@ public static class McpToolCatalog
             new(
                 "autoshop_delete_variables",
                 "delete_variables",
-                "Delete global variables or FB instances (H5U/Easy .gvt/.fbi) or device symbols (H3U/H2U/H1U VarList.gdt) by name or address.",
+                "Delete global variables or FB instances (H5U/Easy .gvt/.fbi) or device symbols (H2U/H1U VarList.gdt) by name or address. H3U deletion is disabled.",
                 Schema(new JsonObject
                 {
                     ["projectPath"] = Prop("string", "Absolute path to the .hcpp or .hcp project."),
@@ -467,6 +467,7 @@ public static class McpToolCatalog
                     ["interruptEvent"] = Prop("string", "When pouKind='INT': event name (e.g. 'TIMED_1'..'TIMED_4' / 'X0'..'X3' on H530; 'TIMED_0'..'TIMED_2' / 'X0_RISE' / 'HSC_0' on H3U)."),
                     ["eventId"] = Prop("integer", "Optional explicit numeric interrupt event ID (overrides interruptEvent)."),
                     ["timerMs"] = Prop("integer", "Timed interrupt period in milliseconds when bound to a timed interrupt (e.g. 10, 50, 100)."),
+                    ["replaceParameters"] = Prop("boolean", "Existing FB/FC only: explicitly allow replacing the entire parameter and local variable table. Omit parameters to preserve it."),
                     ["parameters"] = new JsonObject
                     {
                         ["type"] = "array",
@@ -527,6 +528,7 @@ public static class McpToolCatalog
                     ["interruptEvent"] = Prop("string", "When pouKind='INT': interrupt event name (e.g. 'TIMED_1'..'TIMED_4', 'X0'..'X3')."),
                     ["eventId"] = Prop("integer", "Optional explicit numeric interrupt event ID."),
                     ["timerMs"] = Prop("integer", "Timed interrupt period in milliseconds when pouKind='INT'."),
+                    ["replaceParameters"] = Prop("boolean", "Existing FB/FC only: explicitly allow replacing the entire parameter and local variable table. Omit parameters to preserve it."),
                     ["parameters"] = new JsonObject
                     {
                         ["type"] = "array",
@@ -659,6 +661,7 @@ public static class McpToolCatalog
                                 ["networks"] = new JsonObject { ["type"] = "array", ["description"] = "Structured Ladder networks when language='LD'." },
                                 ["il"] = Prop("string", "Raw Ladder IL text when language='LD'."),
                                 ["code"] = Prop("string", "ST source code when language='ST'."),
+                                ["replaceParameters"] = Prop("boolean", "Explicitly allow full parameter and local table replacement on this existing FB/FC."),
                                 ["parameters"] = new JsonObject { ["type"] = "array", ["description"] = "Formal parameters when kind='FB' or 'FC'." }
                             },
                             ["required"] = new JsonArray("name")

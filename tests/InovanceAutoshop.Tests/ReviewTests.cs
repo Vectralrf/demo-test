@@ -9,6 +9,27 @@ public class ReviewTests
     static ProjectReview Scan(object spec) => ProjectReview.Scan(JsonSerializer.SerializeToElement(spec));
 
     [Fact]
+    public void StructRangesUseTotalNativeBitsOnlyForInspectedVariables()
+    {
+        var existing = JsonSerializer.SerializeToElement(new { variables = new object[] {
+            new { name = "TableA", softElem = "D100", dataType = "Packet[16]", storageBits = 16 * 12 * 16 },
+            new { name = "TableB", softElem = "D400", dataType = "Cell[32]", storageBits = 32 * 2 * 16 },
+            new { name = "Inside", softElem = "D291", dataType = "WORD" },
+            new { name = "Outside", softElem = "D464", dataType = "WORD" }
+        }});
+        var draft = JsonSerializer.SerializeToElement(new { variables = new[] {
+            new { name = "Unknown", softElem = "D50", dataType = "Unsupported[99]", storageBits = 99999 }
+        }});
+        var result = ProjectReview.Scan(draft, existing);
+        var map = JsonSerializer.SerializeToElement(result.addressMap);
+        Assert.Equal(JsonValueKind.Null, map[0].GetProperty("last").ValueKind);
+        Assert.Equal("D291", map[1].GetProperty("last").GetString());
+        Assert.Equal("D463", map[2].GetProperty("last").GetString());
+        Assert.Single(result.findings, f => f.rule == "OVERLAP");
+        Assert.Single(result.findings, f => f.rule == "WIDTH");
+    }
+
+    [Fact]
     public void RangeAndAlias()
     {
         var r = Scan(new
